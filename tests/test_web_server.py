@@ -4,11 +4,13 @@ Unit tests verifying FastAPI endpoints, telemetry API, and HTML delivery.
 
 from __future__ import annotations
 
+import os
 import unittest
+from unittest.mock import patch
 from fastapi.testclient import TestClient
 
-import web_server
-from web_pipeline import WebVideoPipeline
+from src.web import web_server
+from src.web.web_pipeline import WebVideoPipeline
 
 
 class TestWebServer(unittest.TestCase):
@@ -98,6 +100,66 @@ class TestWebServer(unittest.TestCase):
         response = self.client.get("/api/incidents")
         self.assertEqual(response.status_code, 200)
         self.assertIsInstance(response.json(), list)
+
+    def test_sources_listing_endpoint(self):
+        """Verify that GET /api/sources lists available demo clips."""
+        response = self.client.get("/api/sources")
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertIn("demo_videos", data)
+        self.assertIsInstance(data["demo_videos"], list)
+
+    def test_source_endpoint_rejects_traversal_and_invalid_inputs(self):
+        """Verify POST /api/source rejects path traversal, arbitrary files, and invalid indices."""
+        bad_sources = [
+            "",
+            "   ",
+            "../../etc/passwd",
+            "../README.md",
+            "C:/Windows/System32/drivers/etc/hosts",
+            "rtsp://192.168.1.50/stream",
+            "999",
+            "Demo Videos/does_not_exist.mp4",
+        ]
+        for bad in bad_sources:
+            with self.subTest(source=bad):
+                resp = self.client.post("/api/source", json={"source": bad})
+                self.assertEqual(resp.status_code, 400)
+
+    def test_source_endpoint_accepts_valid_webcam_and_demo_clip(self):
+        """Verify POST /api/source accepts valid webcam indices (0-15) and Demo Videos clips."""
+        with patch.object(self.pipeline, "switch_source", return_value=True) as mock_switch:
+            resp_cam = self.client.post("/api/source", json={"source": "0"})
+            self.assertEqual(resp_cam.status_code, 200)
+            self.assertEqual(resp_cam.json()["status"], "ok")
+            mock_switch.assert_called_with(0)
+
+            demo_resp = self.client.get("/api/sources").json()["demo_videos"]
+            if demo_resp:
+                resp_demo = self.client.post("/api/source", json={"source": demo_resp[0]})
+                self.assertEqual(resp_demo.status_code, 200)
+                self.assertEqual(resp_demo.json()["status"], "ok")
+                self.assertEqual(mock_switch.call_count, 2)
+
+    def test_cors_does_not_allow_arbitrary_origin_by_default(self):
+        """Verify CORS only allows explicitly configured origins (never wildcard '*')."""
+        resp_ok = self.client.get(
+            "/api/telemetry",
+            headers={"Origin": "http://localhost:8000"},
+        )
+        self.assertEqual(resp_ok.headers.get("access-control-allow-origin"), "http://localhost:8000")
+
+        resp_evil = self.client.get(
+            "/api/telemetry",
+            headers={"Origin": "https://evil-attacker.example"},
+        )
+        self.assertIsNone(resp_evil.headers.get("access-control-allow-origin"))
+
+    def test_get_allowed_origins_filters_wildcard(self):
+        """Verify ALLOWED_ORIGINS strips '*' and parses comma-separated origins."""
+        with patch.dict(os.environ, {"ALLOWED_ORIGINS": "*, https://app.example.com, http://localhost:3000"}):
+            origins = web_server.get_allowed_origins()
+            self.assertEqual(origins, ["https://app.example.com", "http://localhost:3000"])
 
 
 if __name__ == "__main__":

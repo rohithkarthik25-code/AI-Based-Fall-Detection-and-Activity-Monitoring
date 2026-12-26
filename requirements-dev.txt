@@ -1,0 +1,7 @@
+# Development, Testing, Linting & Documentation Tooling
+-r requirements.txt
+
+pytest>=8.0.0
+httpx>=0.27.0
+ruff>=0.8.0
+python-pptx>=1.0.0

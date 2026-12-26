@@ -10,12 +10,12 @@ import asyncio
 import csv
 import os
 import sys
-from pathlib import Path
 from contextlib import asynccontextmanager
-from typing import Any, Dict, Optional
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Union
 
-# Add src and subpackages to sys.path
-_ROOT = Path(__file__).resolve().parent
+# Ensure project root and src subpackages are importable when invoked directly
+_ROOT = Path(__file__).resolve().parent.parent.parent
 _SRC = _ROOT / "src"
 for _p in [_ROOT, _SRC, _SRC / "core", _SRC / "web", _SRC / "alerts", _SRC / "visualization", _SRC / "utils"]:
     if str(_p) not in sys.path:
@@ -30,12 +30,99 @@ from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
 
 from src.alerts.email_alert_service import (
-    claim_and_send_email_alert,
     AuthPermissionError,
     SSRFValidationError,
+    claim_and_send_email_alert,
 )
+from src.web.web_pipeline import WebVideoPipeline
 
-from web_pipeline import WebVideoPipeline
+
+# ------------------------------------------------------------------
+# Security & Configuration Helpers
+# ------------------------------------------------------------------
+
+ALLOWED_VIDEO_EXTENSIONS = {".mp4", ".avi", ".mov", ".mkv", ".webm"}
+MAX_WEBCAM_INDEX = 15
+DEFAULT_DEMO_VIDEO = "Demo Videos/Old_man_falling_from_chair_cd1e196a.mp4"
+
+
+def get_allowed_origins() -> List[str]:
+    """Reads CORS allowed origins from ALLOWED_ORIGINS env var, defaulting to localhost."""
+    raw = os.environ.get("ALLOWED_ORIGINS", "").strip()
+    if raw:
+        origins = [o.strip() for o in raw.split(",") if o.strip() and o.strip() != "*"]
+        if origins:
+            return origins
+    return [
+        "http://localhost:8000",
+        "http://127.0.0.1:8000",
+    ]
+
+
+def validate_video_source(source: str, root_dir: Path = _ROOT) -> Union[int, str]:
+    """
+    Validates a requested video source to prevent arbitrary filesystem reads or path traversal.
+    Permits:
+      - Webcam indices 0..15
+      - Video files strictly inside `<root_dir>/Demo Videos/`
+      - Optional rtsp/http(s) URLs only when ALLOW_STREAM_URLS=true
+      - Optional arbitrary local video paths only when ALLOW_ARBITRARY_SOURCE_PATHS=true
+    """
+    raw = (source or "").strip()
+    if not raw or "\x00" in raw:
+        raise HTTPException(status_code=400, detail="Invalid video source.")
+
+    if raw.isdigit():
+        idx = int(raw)
+        if 0 <= idx <= MAX_WEBCAM_INDEX:
+            return idx
+        raise HTTPException(
+            status_code=400,
+            detail=f"Webcam index must be between 0 and {MAX_WEBCAM_INDEX}.",
+        )
+
+    if raw.startswith(("rtsp://", "http://", "https://")):
+        if os.environ.get("ALLOW_STREAM_URLS", "").lower() == "true":
+            return raw
+        raise HTTPException(
+            status_code=400,
+            detail="Remote stream URLs are disabled (set ALLOW_STREAM_URLS=true to enable).",
+        )
+
+    demo_dir = (root_dir / "Demo Videos").resolve()
+    candidate = Path(raw)
+
+    if demo_dir.exists():
+        if not candidate.is_absolute():
+            resolved = (root_dir / candidate).resolve()
+            if not resolved.is_relative_to(demo_dir):
+                resolved = (demo_dir / candidate).resolve()
+        else:
+            resolved = candidate.resolve()
+
+        if resolved.is_relative_to(demo_dir):
+            if resolved.suffix.lower() not in ALLOWED_VIDEO_EXTENSIONS or not resolved.is_file():
+                raise HTTPException(status_code=400, detail="Requested demo video was not found.")
+            return str(resolved)
+
+    if os.environ.get("ALLOW_ARBITRARY_SOURCE_PATHS", "").lower() == "true":
+        resolved_any = (candidate if candidate.is_absolute() else (root_dir / candidate)).resolve()
+        if resolved_any.suffix.lower() in ALLOWED_VIDEO_EXTENSIONS and resolved_any.is_file():
+            return str(resolved_any)
+
+    raise HTTPException(
+        status_code=400,
+        detail="Source must be a webcam index (0-15) or a valid clip inside 'Demo Videos/'.",
+    )
+
+
+def _resolve_frontend_dir(root_dir: Path = _ROOT) -> Path:
+    frontend_dir = root_dir / "frontend"
+    if frontend_dir.exists():
+        return frontend_dir
+    templates_dir = root_dir / "templates"
+    templates_dir.mkdir(parents=True, exist_ok=True)
+    return templates_dir
 
 
 # ------------------------------------------------------------------
@@ -44,6 +131,7 @@ from web_pipeline import WebVideoPipeline
 
 class EmailAlertRequest(BaseModel):
     event_id: str
+
 
 class FocusRequest(BaseModel):
     person_id: Optional[int] = None
@@ -58,17 +146,16 @@ class SourceRequest(BaseModel):
 # ------------------------------------------------------------------
 
 pipeline: Optional[WebVideoPipeline] = None
-templates = Jinja2Templates(directory="templates")
+_FRONTEND_DIR = _resolve_frontend_dir()
+templates = Jinja2Templates(directory=str(_FRONTEND_DIR))
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup: Start background video ingestion pipeline
     global pipeline
     if pipeline is not None:
         pipeline.start()
     yield
-    # Shutdown: Cleanly release hardware and models
     if pipeline is not None:
         pipeline.stop()
 
@@ -80,26 +167,27 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# Enable CORS for external frontend or mobile app access
+# Restrict CORS origins explicitly (never pair wildcard '*' with allow_credentials=True)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=get_allowed_origins(),
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 # Serve incident snapshots statically
-if not os.path.exists("fall_logs"):
-    os.makedirs("fall_logs", exist_ok=True)
-app.mount("/fall_logs", StaticFiles(directory="fall_logs"), name="fall_logs")
+_FALL_LOGS_DIR = _ROOT / "fall_logs"
+_FALL_LOGS_DIR.mkdir(parents=True, exist_ok=True)
+app.mount("/fall_logs", StaticFiles(directory=str(_FALL_LOGS_DIR)), name="fall_logs")
 
-if os.path.exists("Demo Videos"):
-    app.mount("/Demo Videos", StaticFiles(directory="Demo Videos"), name="demo_videos_space")
-    app.mount("/demo_videos", StaticFiles(directory="Demo Videos"), name="demo_videos")
+_DEMO_VIDEOS_DIR = _ROOT / "Demo Videos"
+if _DEMO_VIDEOS_DIR.exists():
+    app.mount("/Demo Videos", StaticFiles(directory=str(_DEMO_VIDEOS_DIR)), name="demo_videos_space")
+    app.mount("/demo_videos", StaticFiles(directory=str(_DEMO_VIDEOS_DIR)), name="demo_videos")
 
-if os.path.exists("frontend"):
-    app.mount("/frontend", StaticFiles(directory="frontend", html=True), name="frontend")
+if _FRONTEND_DIR.exists():
+    app.mount("/frontend", StaticFiles(directory=str(_FRONTEND_DIR), html=True), name="frontend")
 
 
 # ------------------------------------------------------------------
@@ -127,17 +215,9 @@ async def dashboard_page(request: Request):
 @app.get("/config.js")
 async def config_js():
     """Serves the central marketing & branding configuration script."""
-    candidates = [
-        Path("frontend/config.js"),
-        Path("templates/config.js"),
-        _ROOT / "frontend" / "config.js",
-        _ROOT / "templates" / "config.js",
-        _ROOT.parent.parent / "frontend" / "config.js",
-        _ROOT.parent.parent / "templates" / "config.js",
-    ]
-    for candidate in candidates:
-        if candidate.exists():
-            return FileResponse(str(candidate.resolve()), media_type="application/javascript")
+    cfg_path = _FRONTEND_DIR / "config.js"
+    if cfg_path.exists():
+        return FileResponse(str(cfg_path.resolve()), media_type="application/javascript")
     raise HTTPException(status_code=404, detail="config.js not found")
 
 
@@ -169,7 +249,7 @@ async def websocket_telemetry(websocket: WebSocket):
                 if cur_seq != last_sent_seq:
                     await websocket.send_json(telemetry)
                     last_sent_seq = cur_seq
-            await asyncio.sleep(0.005)  # 5ms fast poll check -> immediate push upon frame completion
+            await asyncio.sleep(0.005)
     except (WebSocketDisconnect, Exception):
         pass
 
@@ -180,6 +260,19 @@ async def get_telemetry() -> Dict[str, Any]:
     if pipeline is None:
         return {"status": "OFFLINE"}
     return pipeline.get_telemetry()
+
+
+@app.get("/api/sources")
+async def list_sources() -> Dict[str, Any]:
+    """Lists available demo video clips inside Demo Videos/."""
+    clips: List[str] = []
+    if _DEMO_VIDEOS_DIR.exists():
+        clips = sorted(
+            f"Demo Videos/{p.name}"
+            for p in _DEMO_VIDEOS_DIR.iterdir()
+            if p.is_file() and p.suffix.lower() in ALLOWED_VIDEO_EXTENSIONS
+        )
+    return {"demo_videos": clips}
 
 
 @app.post("/api/focus")
@@ -193,20 +286,20 @@ async def set_focus(req: FocusRequest):
 
 @app.post("/api/source")
 async def change_source(req: SourceRequest):
-    """Switches active video source (e.g. webcam index or video filepath)."""
+    """Switches active video source (validated webcam index 0-15 or Demo Videos clip)."""
     if pipeline is None:
         raise HTTPException(status_code=503, detail="Pipeline not initialized")
-    
-    src = int(req.source) if req.source.isdigit() else req.source
-    success = pipeline.switch_source(src)
+
+    validated_src = validate_video_source(req.source)
+    success = pipeline.switch_source(validated_src)
     return {"status": "ok" if success else "error", "source": req.source}
 
 
 @app.get("/api/incidents")
 async def get_incidents():
     """Returns historical confirmed falls parsed from fall_events.csv."""
-    csv_path = "fall_events.csv"
-    if not os.path.exists(csv_path):
+    csv_path = _ROOT / "fall_events.csv"
+    if not csv_path.exists():
         return []
 
     incidents = []
@@ -253,7 +346,7 @@ async def send_email_alert_endpoint(req: EmailAlertRequest, request: Request):
     try:
         result = claim_and_send_email_alert(
             event_id=req.event_id,
-            auth_token=auth_header
+            auth_token=auth_header,
         )
         return result
     except AuthPermissionError as e:
@@ -270,7 +363,7 @@ async def send_email_alert_endpoint(req: EmailAlertRequest, request: Request):
 # CLI Entrypoint
 # ------------------------------------------------------------------
 
-def parse_args():
+def parse_args(argv: Optional[List[str]] = None):
     parser = argparse.ArgumentParser(description="AI Fall Detection Web Server")
     parser.add_argument("--host", default="0.0.0.0", help="Host interface (default: 0.0.0.0)")
     parser.add_argument("--port", type=int, default=8000, help="Web server port (default: 8000)")
@@ -278,7 +371,7 @@ def parse_args():
     parser.add_argument("--no-3d", action="store_true", help="Disable 3D skeleton in stream")
     parser.add_argument("--no-activity", action="store_true", help="Disable activity recognition")
     parser.add_argument("--no-alerts", action="store_true", help="Disable email alerts")
-    return parser.parse_args()
+    return parser.parse_args(argv)
 
 
 def create_pipeline_from_args(args) -> WebVideoPipeline:
@@ -291,8 +384,9 @@ def create_pipeline_from_args(args) -> WebVideoPipeline:
     )
 
 
-if __name__ == "__main__":
-    cli_args = parse_args()
+def cli_main(argv: Optional[List[str]] = None) -> None:
+    global pipeline
+    cli_args = parse_args(argv)
     pipeline = create_pipeline_from_args(cli_args)
     print("\n" + "=" * 65)
     print(f"🚀 AI Fall Detection Web Server launching on http://localhost:{cli_args.port}")
@@ -301,3 +395,7 @@ if __name__ == "__main__":
     print(f"📱 Access on local network: http://<your-ip>:{cli_args.port}")
     print("=" * 65 + "\n")
     uvicorn.run(app, host=cli_args.host, port=cli_args.port, log_level="info")
+
+
+if __name__ == "__main__":
+    cli_main()

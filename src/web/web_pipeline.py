@@ -136,9 +136,10 @@ class WebVideoPipeline:
 
         self._cap = self._open_capture(self.source)
         if not self._cap or not self._cap.isOpened():
-            print(f"[WebVideoPipeline] Warning: Could not open source {self.source}. Trying fallback demo video or index 0.")
-            if os.path.exists("fall01.mp4"):
-                self.source = "fall01.mp4"
+            print(f"[WebVideoPipeline] Warning: Could not open source {self.source}. Trying fallback demo video.")
+            fallback_demo = os.path.join("Demo Videos", "Old_man_falling_from_chair_cd1e196a.mp4")
+            if os.path.exists(fallback_demo):
+                self.source = fallback_demo
                 self._cap = self._open_capture(self.source)
 
         if isinstance(self.source, int) and self._cap and self._cap.isOpened():

@@ -30,7 +30,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     parser.add_argument(
         "--source",
-        default=r"fall01.mp4",
+        default=os.path.join("Demo Videos", "Old_man_falling_from_chair_cd1e196a.mp4"),
         help="Video path OR webcam index"
     )
 

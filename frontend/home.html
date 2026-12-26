@@ -24,6 +24,15 @@
     <!-- Centralized App Configuration & Branding -->
     <script src="config.js" defer></script>
 
+    <!-- Three.js & OrbitControls for Interactive 3D Hero Skeleton -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <!-- GSAP + ScrollTrigger & Lenis Smooth Scroll -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
+
     <!-- Supabase Auth (Google OAuth sign-in) -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -371,18 +380,18 @@
             z-index: 10;
             max-width: 1440px;
             margin: 0 auto;
-            padding: 0 80px;
+            padding: 0 48px;
         }
 
         .hero-section {
-            padding-top: 80px;
-            padding-bottom: 60px;
+            padding-top: 44px;
+            padding-bottom: 40px;
         }
 
         .hero-grid {
             display: grid;
-            grid-template-columns: 520px 1fr;
-            gap: 50px;
+            grid-template-columns: 430px 1fr;
+            gap: 28px;
             align-items: center;
         }
 
@@ -508,92 +517,358 @@
         }
 
         /* ==========================================================================
-           RIGHT COLUMN: CARD COMPOSITION & FLOATING CARDS
+           RIGHT COLUMN: ORBITAL 3D STAGE & REVOLVING TELEMETRY CARDS
            ========================================================================== */
         .hero-right {
             position: relative;
             width: 100%;
-            max-width: 600px;
-            margin-left: auto;
-            padding: 30px 40px 50px 50px;
+            max-width: 860px;
+            height: 650px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
         }
 
-        /* Floating Cards Animation Definitions */
-        @keyframes floatCard1 {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-7px); }
+        .hero-orbit-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
         }
 
-        @keyframes floatCard2 {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(6px); }
+        @keyframes orbitDashFlow {
+            to { stroke-dashoffset: -48; }
         }
 
-        @keyframes floatCard3 {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-5px); }
-        }
-
-        @keyframes floatCard4 {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(6px); }
+        .orbit-track-animated {
+            animation: orbitDashFlow 3.5s linear infinite;
         }
 
         /* 1. Main Central Card: 3D Skeleton Viewport */
         .main-viewport-card {
             background: var(--bg-card);
             border-radius: var(--radius-card);
-            padding: 22px 24px;
+            padding: 16px 18px;
             box-shadow: var(--shadow-floating);
             position: relative;
-            z-index: 2;
-            border: 1px solid rgba(255, 255, 255, 0.8);
-            width: 100%;
+            z-index: 5;
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            width: 406px;
+            flex-shrink: 0;
         }
 
         .main-card-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-bottom: 16px;
+            flex-wrap: nowrap;
+            gap: 8px;
+            margin-bottom: 12px;
         }
 
         .main-card-title {
-            font-size: 16px;
+            font-size: 14px;
             font-weight: 800;
             color: var(--text-heading);
             min-width: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .badge-threejs {
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 700;
             color: var(--primary-blue-dark);
             background-color: var(--primary-blue-tint);
-            padding: 4px 12px;
+            padding: 4px 10px;
             border-radius: var(--radius-pill);
             flex-shrink: 0;
+            white-space: nowrap;
         }
 
-        /* Viewport Canvas Container */
+        /* Viewport Canvas Container (Dark Holographic Three.js Stage) */
         .viewport-screen {
             width: 100%;
-            height: 330px;
-            background-color: var(--bg-viewport);
+            height: 292px;
+            background: radial-gradient(circle at 50% 42%, #132247 0%, #091022 68%, #060A16 100%);
             border-radius: var(--radius-viewport);
             position: relative;
             overflow: hidden;
             display: flex;
             align-items: center;
             justify-content: center;
+            border: 1px solid rgba(56, 189, 248, 0.22);
+            box-shadow: inset 0 0 36px rgba(15, 23, 42, 0.75), 0 8px 24px rgba(15, 23, 42, 0.14);
+            transition: border-color 0.35s ease, box-shadow 0.35s ease;
         }
 
-        .viewport-svg {
+        .viewport-screen.is-fall-alert {
+            border-color: rgba(239, 68, 68, 0.72);
+            box-shadow: inset 0 0 42px rgba(239, 68, 68, 0.24), 0 0 28px rgba(239, 68, 68, 0.28);
+        }
+
+        .viewport-canvas-host {
             width: 100%;
             height: 100%;
+            position: relative;
+            cursor: grab;
+        }
+
+        .viewport-canvas-host:active {
+            cursor: grabbing;
+        }
+
+        .viewport-canvas-host canvas {
             display: block;
+            width: 100% !important;
+            height: 100% !important;
+            outline: none;
+        }
+
+        /* Overlaid 3D Viewport HUD & Controls */
+        .viewport-hud-top {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 6px;
+            pointer-events: none;
+            z-index: 6;
+        }
+
+        .viewport-telemetry-chip {
+            background: rgba(9, 16, 34, 0.76);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 9px;
+            padding: 5px 8px;
+            color: #BAE6FD;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 9.5px;
+            line-height: 1.3;
+            letter-spacing: 0.01em;
+            pointer-events: auto;
+        }
+
+        .viewport-telemetry-chip strong {
+            color: #FFFFFF;
+        }
+
+        .viewport-presets {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            padding: 3px;
+            border-radius: 999px;
+            background: rgba(9, 16, 34, 0.76);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            pointer-events: auto;
+        }
+
+        .preset-pill {
+            border: none;
+            background: transparent;
+            color: #94A3B8;
+            font-family: var(--font-family);
+            font-size: 10px;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .preset-pill:hover {
+            color: #F8FAFC;
+            background: rgba(56, 189, 248, 0.14);
+        }
+
+        .preset-pill.active {
+            background: linear-gradient(135deg, #0EA5E9 0%, #3F7FE0 100%);
+            color: #FFFFFF;
+            box-shadow: 0 2px 10px rgba(14, 165, 233, 0.45);
+        }
+
+        .viewport-hud-bottom {
+            position: absolute;
+            bottom: 12px;
+            left: 12px;
+            right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            pointer-events: none;
+            z-index: 6;
+        }
+
+        .viewport-hint-pill {
+            background: rgba(9, 16, 34, 0.68);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            color: #94A3B8;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 999px;
+        }
+
+        .viewport-hud-bottom-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            pointer-events: auto;
+        }
+
+        .btn-auto-demo {
+            pointer-events: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            background: rgba(9, 16, 34, 0.78);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            color: #BAE6FD;
+            font-family: var(--font-family);
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+        }
+
+        .btn-auto-demo:hover {
+            transform: translateY(-1px);
+            border-color: rgba(56, 189, 248, 0.7);
+            color: #FFFFFF;
+        }
+
+        .btn-auto-demo.active {
+            border-color: rgba(16, 185, 129, 0.65);
+            background: rgba(6, 78, 59, 0.72);
+            color: #6EE7B7;
+        }
+
+        .auto-demo-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .btn-sim-fall {
+            pointer-events: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(244, 63, 94, 0.55);
+            background: linear-gradient(135deg, rgba(225, 29, 72, 0.92) 0%, rgba(190, 18, 60, 0.95) 100%);
+            color: #FFFFFF;
+            font-family: var(--font-family);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 16px rgba(225, 29, 72, 0.38);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.25s ease, border-color 0.25s ease;
+        }
+
+        .btn-sim-fall:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 22px rgba(225, 29, 72, 0.55);
+        }
+
+        .btn-sim-fall.is-reset {
+            border-color: rgba(16, 185, 129, 0.55);
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.92) 0%, rgba(5, 150, 105, 0.95) 100%);
+            box-shadow: 0 4px 16px rgba(16, 185, 129, 0.38);
+        }
+
+        .btn-sim-fall.is-reset:hover {
+            box-shadow: 0 6px 22px rgba(16, 185, 129, 0.55);
+        }
+
+        .sim-pulse-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.8);
+            animation: simDotPulse 1.6s infinite;
+        }
+
+        @keyframes simDotPulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.75); }
+            70% { box-shadow: 0 0 0 6px rgba(255, 255, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+        }
+
+        /* Floating card dynamic alert state */
+        .floating-card.is-alert-active {
+            border-color: rgba(224, 71, 91, 0.45);
+            box-shadow: 0 14px 40px rgba(224, 71, 91, 0.22);
+        }
+
+        .balance-status-pill {
+            transition: background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .balance-status-pill.is-critical {
+            background-color: var(--danger-red-tint);
+            color: var(--danger-red-text);
+            box-shadow: 0 0 0 1px rgba(224, 71, 91, 0.25);
+        }
+
+        .progress-fill-red {
+            transition: width 0.25s ease, background-color 0.25s ease;
+        }
+
+        .card-posture-value {
+            transition: color 0.25s ease;
+        }
+
+        .card-posture-value.is-fallen {
+            color: var(--danger-red);
+        }
+
+        /* Live Fall Probability Sparkline inside Fall Card */
+        .sparkline-wrap {
+            margin-top: 9px;
+            padding-top: 8px;
+            border-top: 1px dashed rgba(40, 60, 110, 0.12);
+        }
+
+        .sparkline-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            letter-spacing: 0.02em;
+        }
+
+        .sparkline-svg {
+            width: 100%;
+            height: 30px;
+            display: block;
+            overflow: visible;
         }
 
         /* Viewport Footer Pill */
@@ -618,36 +893,40 @@
         }
 
         /* ==========================================================================
-           FLOATING CARDS (SAMPLE DEMO TELEMETRY)
+           ORBITAL FLOATING CARDS (REVOLVING AROUND THE 3D STAGE)
            ========================================================================== */
         .floating-card {
             position: absolute;
-            background-color: var(--bg-card);
-            border-radius: 18px;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 16px;
             box-shadow: var(--shadow-floating);
             z-index: 10;
-            border: 1px solid rgba(255, 255, 255, 0.9);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            will-change: left, top, transform;
+            transition: box-shadow 0.25s ease, border-color 0.25s ease;
         }
 
         .floating-card:hover {
-            box-shadow: 0 18px 45px rgba(40, 60, 110, 0.18);
+            z-index: 14;
+            box-shadow: 0 18px 45px rgba(40, 60, 110, 0.20);
         }
 
-        /* Floating Card A: Top-Right (Fall Detected) */
+        /* Floating Card A: Fall Risk / Detection */
         .card-fall-detected {
-            top: -24px;
-            right: -25px;
-            width: 215px;
-            padding: 14px 16px;
-            animation: floatCard1 6s ease-in-out infinite;
+            width: 176px;
+            padding: 11px 13px;
         }
 
         .card-fall-header {
             display: flex;
             align-items: center;
-            gap: 10px;
-            margin-bottom: 10px;
+            gap: 8px;
+            margin-bottom: 7px;
         }
 
         .icon-chip-red {
@@ -706,34 +985,33 @@
             border-radius: var(--radius-pill);
         }
 
-        /* Floating Card B: Center-Right (Mobility Score Donut) */
+        /* Floating Card B: Mobility Score Donut */
         .card-mobility {
-            top: 155px;
-            right: -35px;
-            width: 140px;
-            padding: 16px 14px;
+            width: 126px;
+            padding: 11px 10px;
             text-align: center;
-            animation: floatCard2 7s ease-in-out infinite;
             display: flex;
             flex-direction: column;
             align-items: center;
         }
 
         .card-mobility-label {
-            font-size: 10px;
+            font-size: 9.5px;
             font-weight: 800;
             letter-spacing: 0.06em;
             color: var(--text-muted);
-            margin-bottom: 8px;
+            margin-bottom: 5px;
         }
 
         .donut-wrap {
             position: relative;
-            width: 76px;
-            height: 76px;
+            width: 62px;
+            height: 62px;
         }
 
         .donut-svg {
+            width: 62px;
+            height: 62px;
             transform: rotate(-90deg);
         }
 
@@ -742,59 +1020,53 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            font-size: 22px;
+            font-size: 19px;
             font-weight: 800;
             color: var(--text-heading);
             line-height: 1;
         }
 
         .card-mobility-status {
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 700;
             color: var(--success-green);
-            margin-top: 6px;
+            margin-top: 4px;
         }
 
-        /* Floating Card C: Lower-Left (Current Posture) */
+        /* Floating Card C: Current Posture */
         .card-posture {
-            bottom: -28px;
-            left: -45px;
-            width: 250px;
-            padding: 16px 20px;
-            animation: floatCard3 6.5s ease-in-out infinite;
+            width: 184px;
+            padding: 11px 14px;
         }
 
         .card-posture-label {
-            font-size: 10px;
+            font-size: 9.5px;
             font-weight: 800;
             letter-spacing: 0.06em;
             color: var(--text-muted);
         }
 
         .card-posture-value {
-            font-size: 28px;
+            font-size: 22px;
             font-weight: 800;
             color: var(--primary-blue);
-            line-height: 1.15;
-            margin: 4px 0 6px;
+            line-height: 1.12;
+            margin: 3px 0 4px;
         }
 
         .card-posture-angles {
-            font-size: 11px;
+            font-size: 10px;
             font-weight: 600;
             color: var(--text-muted);
         }
 
-        /* Floating Card D: Bottom-Right (Email Alert Sent) */
+        /* Floating Card D: Email Alert */
         .card-email {
-            bottom: -40px;
-            right: 25px;
-            width: 260px;
-            padding: 14px 18px;
+            width: 188px;
+            padding: 11px 13px;
             display: flex;
             align-items: center;
-            gap: 12px;
-            animation: floatCard4 7.5s ease-in-out infinite;
+            gap: 10px;
         }
 
         .icon-chip-teal {
@@ -834,10 +1106,15 @@
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 18px;
+            perspective: 1000px;
         }
 
         .feature-card {
-            background-color: var(--bg-card);
+            position: relative;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.86);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
             border-radius: var(--radius-card);
             padding: 20px 22px;
             box-shadow: var(--shadow-flat);
@@ -846,14 +1123,46 @@
             gap: 16px;
             text-decoration: none;
             color: inherit;
-            border: 1px solid rgba(40, 60, 110, 0.04);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border: 1px solid rgba(40, 60, 110, 0.08);
+            transform-style: preserve-3d;
+            will-change: transform;
+            transition: box-shadow 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(
+                240px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+                var(--spotlight-color, rgba(63, 127, 224, 0.16)),
+                transparent 70%
+            );
+            opacity: 0;
+            transition: opacity 0.28s ease;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .feature-card:hover::before {
+            opacity: 1;
         }
 
         .feature-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 24px rgba(40, 60, 110, 0.10);
+            box-shadow: 0 16px 34px rgba(40, 60, 110, 0.13);
+            border-color: rgba(63, 127, 224, 0.28);
+            background: rgba(255, 255, 255, 0.96);
         }
+
+        .feature-card > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .feature-card[data-spotlight="blue"]   { --spotlight-color: rgba(63, 127, 224, 0.18); }
+        .feature-card[data-spotlight="purple"] { --spotlight-color: rgba(123, 97, 224, 0.18); }
+        .feature-card[data-spotlight="orange"] { --spotlight-color: rgba(240, 138, 60, 0.18); }
+        .feature-card[data-spotlight="red"]    { --spotlight-color: rgba(224, 71, 91, 0.18); }
 
         .feature-chip {
             width: 44px;
@@ -1086,29 +1395,20 @@
         /* ==========================================================================
            RESPONSIVE BREAKPOINTS
            ========================================================================== */
-        /* Intermediate Desktop & Large Tablets (961px to 1279px) */
-        @media (max-width: 1279px) and (min-width: 961px) {
+        /* Intermediate Desktop & Laptops (1120px to 1380px): keep full 3D orbital stage scaled cleanly */
+        @media (max-width: 1380px) and (min-width: 1120px) {
             .nav-container, .hero-main, .site-footer {
-                padding-left: 40px;
-                padding-right: 40px;
+                padding-left: 32px;
+                padding-right: 32px;
             }
 
             .nav-center-menu {
-                gap: 18px;
-            }
-
-            .nav-item-link {
-                font-size: 14px;
-            }
-
-            .btn-white, .btn-primary {
-                padding: 10px 18px;
-                font-size: 14px;
+                gap: 20px;
             }
 
             .hero-grid {
-                grid-template-columns: 460px 1fr;
-                gap: 30px;
+                grid-template-columns: 390px 1fr;
+                gap: 16px;
             }
 
             .hero-title {
@@ -1116,18 +1416,13 @@
             }
 
             .hero-right {
-                transform: scale(0.90);
-                transform-origin: right center;
-                padding-right: 10px;
-            }
-
-            .features-grid {
-                grid-template-columns: repeat(2, 1fr);
+                transform: scale(0.84);
+                transform-origin: center center;
             }
         }
 
-        /* Tablets (768px to 960px) */
-        @media (max-width: 960px) and (min-width: 768px) {
+        /* Smaller Laptops & Tablets (768px to 1119px): clean grid below 3D stage */
+        @media (max-width: 1119px) and (min-width: 768px) {
             .nav-container, .hero-main, .site-footer {
                 padding-left: 32px;
                 padding-right: 32px;
@@ -1143,7 +1438,7 @@
 
             .hero-grid {
                 grid-template-columns: 1fr;
-                gap: 40px;
+                gap: 36px;
             }
 
             .hero-left {
@@ -1170,9 +1465,35 @@
             }
 
             .hero-right {
-                max-width: 560px;
+                max-width: 620px;
+                height: auto;
                 margin: 0 auto;
-                padding: 24px 30px 40px;
+                padding: 0;
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 14px;
+                align-items: stretch;
+            }
+
+            .hero-orbit-svg {
+                display: none;
+            }
+
+            .main-viewport-card {
+                grid-column: 1 / -1;
+                width: 100%;
+            }
+
+            .viewport-screen {
+                height: 330px;
+            }
+
+            .floating-card {
+                position: static !important;
+                left: auto !important;
+                top: auto !important;
+                transform: none !important;
+                width: 100% !important;
             }
 
             .features-grid {
@@ -1255,9 +1576,14 @@
                 margin: 0;
                 width: 100%;
                 max-width: 100%;
+                height: auto;
                 box-sizing: border-box;
                 display: flex;
                 flex-direction: column;
+            }
+
+            .hero-orbit-svg {
+                display: none;
             }
 
             /* Main Card comes first */
@@ -1265,6 +1591,7 @@
                 order: 1;
                 margin-bottom: 14px;
                 padding: 16px 14px;
+                width: 100%;
                 max-width: 100%;
                 box-sizing: border-box;
                 overflow: hidden;
@@ -1280,13 +1607,23 @@
             }
 
             .viewport-screen {
-                height: 240px;
+                height: 270px;
                 max-width: 100%;
+            }
+
+            .viewport-telemetry-chip {
+                display: none;
+            }
+
+            .viewport-hint-pill {
+                display: none;
             }
 
             /* Floating cards converted to vertical list */
             .floating-card {
                 position: static !important;
+                left: auto !important;
+                top: auto !important;
                 width: 100% !important;
                 margin-bottom: 12px;
                 animation: none !important;
@@ -1445,127 +1782,141 @@
                     </div>
                 </div>
 
-                <!-- Right Column: Interactive Card Composition -->
-                <div class="hero-right" aria-label="Live Telemetry and Biomechanical Skeleton Preview">
+                <!-- Right Column: Orbital 3D Stage & Revolving Telemetry Cards -->
+                <div class="hero-right" id="hero-orbital-stage" aria-label="Live Telemetry and Biomechanical Skeleton Preview">
 
-                    <!-- Floating Card A: Top-Right (Fall Detected) -->
-                    <!-- NOTE: Sample telemetry representation for public preview -->
-                    <div class="floating-card card-fall-detected" role="region" aria-label="Sample Alert: Fall Detected">
+                    <!-- Glowing Superellipse Orbital Track Behind 3D Viewport -->
+                    <svg class="hero-orbit-svg" viewBox="0 0 860 650" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="orbitTrackGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#3F7FE0" stop-opacity="0.38" />
+                                <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.50" />
+                                <stop offset="100%" stop-color="#22B07D" stop-opacity="0.38" />
+                            </linearGradient>
+                        </defs>
+                        <!-- Outer Subtle Halo Track -->
+                        <rect x="66" y="42" width="728" height="566" rx="220" ry="190"
+                              fill="none" stroke="rgba(63, 127, 224, 0.12)" stroke-width="1.2" />
+                        <!-- Primary Dashed Orbital Track -->
+                        <rect class="orbit-track-animated" x="92" y="51" width="676" height="548" rx="205" ry="175"
+                              fill="none" stroke="url(#orbitTrackGrad)" stroke-width="2" stroke-dasharray="8 8" />
+                    </svg>
+
+                    <!-- Floating Card A: Fall Risk / Detection -->
+                    <!-- NOTE: Sample telemetry synced with live 3D simulation -->
+                    <div class="floating-card card-fall-detected" id="hero-card-fall" role="region" aria-label="Sample Alert: Fall Detected">
                         <div class="card-fall-header">
-                            <div class="icon-chip-red" aria-hidden="true">
+                            <div class="icon-chip-red" id="hero-fall-icon" aria-hidden="true">
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
                                     <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
                                 </svg>
                             </div>
                             <div>
-                                <div class="fall-title">Fall detected</div>
-                                <div class="fall-subtitle">Person #1 · SEVERE</div>
+                                <div class="fall-title" id="hero-fall-title">Fall risk</div>
+                                <div class="fall-subtitle" id="hero-fall-subtitle">Person #1 · MONITORING</div>
                             </div>
                         </div>
                         <div class="confidence-row">
                             <span>Confidence</span>
-                            <span class="confidence-val">92%</span>
+                            <span class="confidence-val" id="hero-fall-conf">12%</span>
                         </div>
                         <div class="progress-track" aria-hidden="true">
-                            <div class="progress-fill-red"></div>
+                            <div class="progress-fill-red" id="hero-fall-bar" style="width: 12%;"></div>
+                        </div>
+                        <div class="sparkline-wrap" aria-hidden="true">
+                            <div class="sparkline-meta">
+                                <span>FALL PROBABILITY</span>
+                                <span id="hero-spark-val">0.12</span>
+                            </div>
+                            <svg class="sparkline-svg" id="hero-fall-sparkline" viewBox="0 0 180 30" preserveAspectRatio="none">
+                                <defs>
+                                    <linearGradient id="sparkGrad" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#E0475B" stop-opacity="0.32" />
+                                        <stop offset="100%" stop-color="#E0475B" stop-opacity="0.02" />
+                                    </linearGradient>
+                                </defs>
+                                <line x1="0" y1="21" x2="180" y2="21" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3,3" />
+                                <polygon id="hero-spark-area" points="0,30 180,30" fill="url(#sparkGrad)" />
+                                <polyline id="hero-spark-line" points="0,26 180,26" fill="none" stroke="#3F7FE0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                                <circle id="hero-spark-dot" cx="180" cy="26" r="2.6" fill="#3F7FE0" />
+                            </svg>
                         </div>
                     </div>
 
                     <!-- Floating Card B: Center-Right (Mobility Score Donut) -->
-                    <div class="floating-card card-mobility" role="region" aria-label="Sample Metric: Mobility Score 96 Optimal">
+                    <div class="floating-card card-mobility" id="hero-card-mobility" role="region" aria-label="Sample Metric: Mobility Score 96 Optimal">
                         <div class="card-mobility-label">MOBILITY</div>
                         <div class="donut-wrap">
                             <svg class="donut-svg" width="76" height="76" viewBox="0 0 76 76" aria-hidden="true">
                                 <!-- Background Track -->
                                 <circle cx="38" cy="38" r="30" stroke="#E9F8F2" stroke-width="7" fill="none" />
                                 <!-- Progress Arc (96% of 2*pi*30 ≈ 188.5 circumference -> offset = 7.5) -->
-                                <circle cx="38" cy="38" r="30" stroke="#22B07D" stroke-width="7" fill="none" 
-                                        stroke-linecap="round" stroke-dasharray="188.5" stroke-dashoffset="7.5" />
+                                <circle id="hero-mobility-arc" cx="38" cy="38" r="30" stroke="#22B07D" stroke-width="7" fill="none" 
+                                        stroke-linecap="round" stroke-dasharray="188.5" stroke-dashoffset="7.5"
+                                        style="transition: stroke-dashoffset 0.25s ease, stroke 0.25s ease;" />
                             </svg>
-                            <span class="donut-number">96</span>
+                            <span class="donut-number" id="hero-mobility-num">96</span>
                         </div>
-                        <div class="card-mobility-status">Optimal</div>
+                        <div class="card-mobility-status" id="hero-mobility-status">Optimal</div>
                     </div>
 
                     <!-- Central Main Card: 3D Skeleton Viewport -->
                     <div class="main-viewport-card" role="region" aria-labelledby="viewport-title">
                         <div class="main-card-header">
                             <h2 class="main-card-title" id="viewport-title">Interactive 3D Skeleton Viewport</h2>
-                            <span class="badge-threejs" aria-label="Rendering Engine">Three.js (60 FPS)</span>
+                            <span class="badge-threejs" id="hero-threejs-badge" aria-label="Rendering Engine">Three.js (60 FPS)</span>
                         </div>
 
-                        <!-- 3D Skeleton Visual Viewport (SVG Vector Graphics) -->
-                        <div class="viewport-screen" aria-label="Humanoid Biomechanical Skeleton with Center of Mass indicator">
-                            <svg class="viewport-svg" viewBox="0 0 520 330" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-                                <!-- Background Fill -->
-                                <rect width="100%" height="100%" fill="#F5F8FF" rx="16" />
+                        <!-- Live Interactive Three.js 3D WebGL Stage -->
+                        <div class="viewport-screen" id="hero-viewport-screen" aria-label="Interactive Three.js 3D Biomechanical Skeleton with Orbit Controls">
+                            <div class="viewport-hud-top">
+                                <div class="viewport-telemetry-chip" id="hero-3d-telemetry">
+                                    <div>TORSO: <strong id="hud-torso-deg">0.0°</strong> · COM Y: <strong id="hud-com-y">0.94m</strong></div>
+                                    <div>STATUS: <strong id="hud-state-label">STANDING</strong></div>
+                                </div>
+                                <div class="viewport-presets" role="group" aria-label="3D Camera View Presets">
+                                    <button type="button" class="preset-pill" data-preset="front" onclick="setHeroCameraPreset('front')">Front</button>
+                                    <button type="button" class="preset-pill" data-preset="side" onclick="setHeroCameraPreset('side')">Side</button>
+                                    <button type="button" class="preset-pill" data-preset="top" onclick="setHeroCameraPreset('top')">Top</button>
+                                    <button type="button" class="preset-pill active" data-preset="iso" onclick="setHeroCameraPreset('iso')">Iso</button>
+                                </div>
+                            </div>
 
-                                <!-- Perspective Ground Radar Grid -->
-                                <g stroke="#C9D8F3" stroke-width="1.3" fill="none">
-                                    <!-- Concentric Ellipses -->
-                                    <ellipse cx="260" cy="245" rx="175" ry="48" />
-                                    <ellipse cx="260" cy="245" rx="118" ry="33" />
-                                    <ellipse cx="260" cy="245" rx="62" ry="18" />
-                                    
-                                    <!-- Crossing Coordinate Axes -->
-                                    <line x1="85" y1="245" x2="435" y2="245" />
-                                    <line x1="260" y1="197" x2="260" y2="293" />
-                                    
-                                    <!-- Diagonal Rays -->
-                                    <line x1="140" y1="212" x2="380" y2="278" />
-                                    <line x1="140" y1="278" x2="380" y2="212" />
-                                </g>
+                            <div class="viewport-canvas-host" id="hero-3d-host" data-lenis-prevent title="Drag to orbit · Scroll to zoom · Double-click to reset view"></div>
 
-                                <!-- Amber Base-of-Support Ring Under Feet -->
-                                <ellipse cx="260" cy="245" rx="36" ry="11" fill="none" stroke="#F5A623" stroke-width="2.5" />
-
-                                <!-- Center of Mass (CoM) Projection Line to Ground -->
-                                <line x1="260" y1="172" x2="260" y2="245" stroke="#22B07D" stroke-width="2" stroke-dasharray="4,3" />
-
-                                <!-- 3D Humanoid Skeleton Figure -->
-                                <g stroke="#3F7FE0" stroke-linecap="round">
-                                    <!-- Head -->
-                                    <circle cx="260" cy="74" r="16" fill="#3F7FE0" stroke="none" />
-                                    
-                                    <!-- Torso / Spine -->
-                                    <line x1="260" y1="96" x2="260" y2="172" stroke-width="11" />
-                                    
-                                    <!-- Left Arm (Shoulder to Wrist) -->
-                                    <line x1="238" y1="106" x2="218" y2="162" stroke-width="10" />
-                                    
-                                    <!-- Right Arm (Shoulder to Wrist) -->
-                                    <line x1="282" y1="106" x2="302" y2="162" stroke-width="10" />
-                                    
-                                    <!-- Left Leg (Hip to Ankle) -->
-                                    <line x1="249" y1="174" x2="247" y2="242" stroke-width="10" />
-                                    
-                                    <!-- Right Leg (Hip to Ankle) -->
-                                    <line x1="271" y1="174" x2="273" y2="242" stroke-width="10" />
-                                </g>
-
-                                <!-- Center of Mass (CoM) Marker at Waist/Pelvis -->
-                                <circle cx="260" cy="172" r="6" fill="#22B07D" />
-                            </svg>
+                            <div class="viewport-hud-bottom">
+                                <span class="viewport-hint-pill">Drag to orbit · Scroll to zoom</span>
+                                <div class="viewport-hud-bottom-actions">
+                                    <button type="button" class="btn-auto-demo active" id="btn-auto-demo" onclick="toggleHeroAutoDemo()" title="Toggle automatic fall demonstration loop">
+                                        <span class="auto-demo-dot" aria-hidden="true"></span>
+                                        <span id="btn-auto-demo-text">Auto Demo</span>
+                                    </button>
+                                    <button type="button" class="btn-sim-fall" id="btn-sim-fall" onclick="toggleHeroFallSimulation()">
+                                        <span class="sim-pulse-dot" aria-hidden="true"></span>
+                                        <span id="btn-sim-fall-text">Simulate Fall</span>
+                                    </button>
+                                </div>
+                            </div>
                         </div>
 
                         <!-- Viewport Status Footer -->
                         <div class="viewport-footer">
-                            <div class="balance-status-pill">
+                            <div class="balance-status-pill" id="balance-status-pill">
                                 Balance: STABLE | Margin: +8cm
                             </div>
                         </div>
                     </div>
 
                     <!-- Floating Card C: Lower-Left (Current Posture) -->
-                    <div class="floating-card card-posture" role="region" aria-label="Sample Metric: Current Posture Standing">
+                    <div class="floating-card card-posture" id="hero-card-posture" role="region" aria-label="Sample Metric: Current Posture Standing">
                         <div class="card-posture-label">CURRENT POSTURE</div>
-                        <div class="card-posture-value">Standing</div>
-                        <div class="card-posture-angles">Torso 0° · Hip / Knee 175° / 175°</div>
+                        <div class="card-posture-value" id="hero-posture-value">Standing</div>
+                        <div class="card-posture-angles" id="hero-posture-angles">Torso 0° · Hip / Knee 175° / 175°</div>
                     </div>
 
                     <!-- Floating Card D: Bottom-Right (Email Alert Sent) -->
-                    <div class="floating-card card-email" role="region" aria-label="Sample Notification: Email Alert Sent">
+                    <div class="floating-card card-email" id="hero-card-email" role="region" aria-label="Sample Notification: Email Alert">
                         <div class="icon-chip-teal" aria-hidden="true">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <line x1="22" y1="2" x2="11" y2="13"></line>
@@ -1573,8 +1924,8 @@
                             </svg>
                         </div>
                         <div>
-                            <div class="email-title">Email alert sent</div>
-                            <div class="email-time">Caregiver notified · 2:04 AM</div>
+                            <div class="email-title" id="hero-email-title">Email alerts armed</div>
+                            <div class="email-time" id="hero-email-time">Auto-dispatch on confirmed fall</div>
                         </div>
                     </div>
 
@@ -1588,7 +1939,7 @@
             <div class="features-grid">
                 
                 <!-- Feature 1: Pose Estimation -->
-                <a href="/dashboard#screen-live-monitor" class="feature-card">
+                <a href="/dashboard#screen-live-monitor" class="feature-card" data-spotlight="blue">
                     <div class="feature-chip chip-blue" aria-hidden="true">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
@@ -1601,7 +1952,7 @@
                 </a>
 
                 <!-- Feature 2: 3D Balance Analysis -->
-                <a href="/dashboard#screen-skeleton-viewer" class="feature-card">
+                <a href="/dashboard#screen-skeleton-viewer" class="feature-card" data-spotlight="purple">
                     <div class="feature-chip chip-purple" aria-hidden="true">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
@@ -1616,7 +1967,7 @@
                 </a>
 
                 <!-- Feature 3: ADL Analytics -->
-                <a href="/dashboard#screen-adl-analytics" class="feature-card">
+                <a href="/dashboard#screen-adl-analytics" class="feature-card" data-spotlight="orange">
                     <div class="feature-chip chip-orange" aria-hidden="true">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="12" cy="12" r="10"></circle>
@@ -1630,7 +1981,7 @@
                 </a>
 
                 <!-- Feature 4: Incident Ledger -->
-                <a href="/dashboard#screen-incident-ledger" class="feature-card">
+                <a href="/dashboard#screen-incident-ledger" class="feature-card" data-spotlight="red">
                     <div class="feature-chip chip-red" aria-hidden="true">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -1845,6 +2196,921 @@
                 closeMobileNav();
             }
         });
+
+        // =====================================================================
+        // Interactive Three.js 3D Biomechanical Skeleton Stage
+        // =====================================================================
+        (function initHero3DStage() {
+            const host = document.getElementById('hero-3d-host');
+            const screenEl = document.getElementById('hero-viewport-screen');
+            if (!host || !screenEl) return;
+
+            const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            if (typeof THREE === 'undefined' || typeof THREE.OrbitControls === 'undefined') {
+                host.innerHTML = '<div style="color:#94A3B8;font-size:13px;text-align:center;padding:24px;">3D WebGL preview requires Three.js CDN access.</div>';
+                return;
+            }
+
+            let renderer;
+            try {
+                renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+            } catch (err) {
+                host.innerHTML = '<div style="color:#94A3B8;font-size:13px;text-align:center;padding:24px;">WebGL context unavailable in this browser.</div>';
+                return;
+            }
+
+            const width = host.clientWidth || 500;
+            const height = host.clientHeight || 356;
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.setSize(width, height);
+            renderer.setClearColor(0x000000, 0);
+            host.appendChild(renderer.domElement);
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 50);
+
+            const PRESETS = {
+                front: { pos: new THREE.Vector3(0.0, 1.18, 2.85), target: new THREE.Vector3(0.0, 0.88, 0.0) },
+                side:  { pos: new THREE.Vector3(2.85, 1.14, 0.05), target: new THREE.Vector3(0.0, 0.85, 0.0) },
+                top:   { pos: new THREE.Vector3(0.0, 3.35, 0.35), target: new THREE.Vector3(0.0, 0.45, 0.15) },
+                iso:   { pos: new THREE.Vector3(1.85, 1.52, 2.25), target: new THREE.Vector3(0.0, 0.82, 0.10) },
+            };
+
+            camera.position.copy(PRESETS.iso.pos);
+
+            const controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.target.copy(PRESETS.iso.target);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.07;
+            controls.enablePan = false;
+            controls.minDistance = 1.5;
+            controls.maxDistance = 5.4;
+            controls.maxPolarAngle = Math.PI * 0.485;
+            controls.autoRotate = true;
+            controls.autoRotateSpeed = 0.95;
+
+            let cameraAnim = null;
+            let userInteracted = false;
+
+            controls.addEventListener('start', () => {
+                userInteracted = true;
+                controls.autoRotate = false;
+                cameraAnim = null;
+            });
+
+            // Double-click resets camera to Iso
+            host.addEventListener('dblclick', () => {
+                window.setHeroCameraPreset('iso');
+            });
+
+            // Lighting setup
+            const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.85);
+            scene.add(ambientLight);
+
+            const keyLight = new THREE.DirectionalLight(0xffffff, 1.1);
+            keyLight.position.set(2.5, 4.5, 3.2);
+            scene.add(keyLight);
+
+            const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.9);
+            rimLight.position.set(-3.0, 2.2, -2.5);
+            scene.add(rimLight);
+
+            const alertPointLight = new THREE.PointLight(0xef4444, 0.0, 5.0);
+            alertPointLight.position.set(0.2, 1.2, 0.8);
+            scene.add(alertPointLight);
+
+            // Floor Metric Grid & Holographic Radar Rings
+            const floorGroup = new THREE.Group();
+            scene.add(floorGroup);
+
+            const gridHelper = new THREE.GridHelper(3.4, 14, 0x2563eb, 0x162852);
+            gridHelper.position.y = 0.002;
+            gridHelper.material.opacity = 0.55;
+            gridHelper.material.transparent = true;
+            floorGroup.add(gridHelper);
+
+            [0.52, 1.0, 1.48].forEach((radius, idx) => {
+                const ringGeo = new THREE.RingGeometry(radius - 0.008, radius + 0.008, 64);
+                const ringMat = new THREE.MeshBasicMaterial({
+                    color: idx === 0 ? 0x38bdf8 : 0x1d4ed8,
+                    side: THREE.DoubleSide,
+                    transparent: true,
+                    opacity: idx === 0 ? 0.45 : 0.28,
+                });
+                const ring = new THREE.Mesh(ringGeo, ringMat);
+                ring.rotation.x = -Math.PI / 2;
+                ring.position.y = 0.004;
+                floorGroup.add(ring);
+            });
+
+            // Expanding Radar Pulse Ring
+            const pulseRingGeo = new THREE.RingGeometry(0.96, 1.0, 64);
+            const pulseRingMat = new THREE.MeshBasicMaterial({
+                color: 0x38bdf8,
+                side: THREE.DoubleSide,
+                transparent: true,
+                opacity: 0.45,
+            });
+            const pulseRing = new THREE.Mesh(pulseRingGeo, pulseRingMat);
+            pulseRing.rotation.x = -Math.PI / 2;
+            pulseRing.position.y = 0.005;
+            floorGroup.add(pulseRing);
+
+            // Base-of-Support (BoS) Footprint Ring
+            const bosGeo = new THREE.RingGeometry(0.24, 0.268, 48);
+            const bosMat = new THREE.MeshBasicMaterial({
+                color: 0xf5a623,
+                side: THREE.DoubleSide,
+                transparent: true,
+                opacity: 0.85,
+            });
+            const bosRing = new THREE.Mesh(bosGeo, bosMat);
+            bosRing.rotation.x = -Math.PI / 2;
+            bosRing.position.y = 0.007;
+            floorGroup.add(bosRing);
+
+            // RGB Orientation Axis Triad (bottom-left corner of floor)
+            const axesOrigin = new THREE.Vector3(-1.35, 0.02, 1.25);
+            [
+                { dir: new THREE.Vector3(0.26, 0, 0), color: 0xf43f5e },
+                { dir: new THREE.Vector3(0, 0.26, 0), color: 0x10b981 },
+                { dir: new THREE.Vector3(0, 0, 0.26), color: 0x38bdf8 },
+            ].forEach(({ dir, color }) => {
+                const geo = new THREE.BufferGeometry().setFromPoints([
+                    axesOrigin,
+                    axesOrigin.clone().add(dir),
+                ]);
+                const mat = new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.85 });
+                floorGroup.add(new THREE.Line(geo, mat));
+            });
+
+            // Skeleton Topology
+            const JOINT_NAMES = [
+                'head', 'neck', 'lShoulder', 'rShoulder',
+                'lElbow', 'rElbow', 'lWrist', 'rWrist',
+                'pelvis', 'lHip', 'rHip',
+                'lKnee', 'rKnee', 'lAnkle', 'rAnkle',
+                'lFoot', 'rFoot',
+            ];
+
+            const BONES = [
+                { a: 'head', b: 'neck', r: 0.028 },
+                { a: 'lShoulder', b: 'rShoulder', r: 0.036 },
+                { a: 'neck', b: 'pelvis', r: 0.068 },
+                { a: 'lHip', b: 'rHip', r: 0.052 },
+                { a: 'lShoulder', b: 'lElbow', r: 0.032 },
+                { a: 'lElbow', b: 'lWrist', r: 0.026 },
+                { a: 'rShoulder', b: 'rElbow', r: 0.032 },
+                { a: 'rElbow', b: 'rWrist', r: 0.026 },
+                { a: 'lHip', b: 'lKnee', r: 0.048 },
+                { a: 'lKnee', b: 'lAnkle', r: 0.038 },
+                { a: 'lAnkle', b: 'lFoot', r: 0.026 },
+                { a: 'rHip', b: 'rKnee', r: 0.048 },
+                { a: 'rKnee', b: 'rAnkle', r: 0.038 },
+                { a: 'rAnkle', b: 'rFoot', r: 0.026 },
+            ];
+
+            // Materials (interpolated between Normal Cyan, Warning Amber, and Fall Crimson)
+            const limbMat = new THREE.MeshStandardMaterial({
+                color: 0x38bdf8,
+                emissive: 0x0369a1,
+                emissiveIntensity: 0.55,
+                roughness: 0.32,
+                metalness: 0.25,
+            });
+
+            const jointMat = new THREE.MeshStandardMaterial({
+                color: 0xbae6fd,
+                emissive: 0x22d3ee,
+                emissiveIntensity: 0.85,
+                roughness: 0.2,
+                metalness: 0.3,
+            });
+
+            const headMat = new THREE.MeshStandardMaterial({
+                color: 0x38bdf8,
+                emissive: 0x0284c7,
+                emissiveIntensity: 0.5,
+                roughness: 0.28,
+                metalness: 0.25,
+            });
+
+            const visorMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe });
+
+            // Head group (sphere + forward visor)
+            const headGroup = new THREE.Group();
+            const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.105, 24, 18), headMat);
+            const visorMesh = new THREE.Mesh(new THREE.BoxGeometry(0.125, 0.032, 0.055), visorMat);
+            visorMesh.position.set(0, 0.012, 0.082);
+            headGroup.add(headMesh);
+            headGroup.add(visorMesh);
+            scene.add(headGroup);
+
+            // Joint spheres
+            const jointMeshes = {};
+            const jointGeo = new THREE.SphereGeometry(0.036, 16, 12);
+            JOINT_NAMES.forEach((name) => {
+                if (name === 'head') return;
+                const radiusScale = (name === 'pelvis' || name === 'neck') ? 1.15 : (name.includes('Foot') || name.includes('Wrist') ? 0.78 : 1.0);
+                const mesh = new THREE.Mesh(jointGeo, jointMat);
+                mesh.scale.setScalar(radiusScale);
+                scene.add(mesh);
+                jointMeshes[name] = mesh;
+            });
+
+            // Capsule bone meshes
+            const unitCylinderGeo = new THREE.CylinderGeometry(1, 1, 1, 14);
+            const boneMeshes = BONES.map((bone) => {
+                const mesh = new THREE.Mesh(unitCylinderGeo, limbMat);
+                scene.add(mesh);
+                return { ...bone, mesh };
+            });
+
+            // Center of Mass (CoM) orb, vertical plumb line, and ground target
+            const comMat = new THREE.MeshBasicMaterial({ color: 0x10b981 });
+            const comSphere = new THREE.Mesh(new THREE.SphereGeometry(0.056, 20, 16), comMat);
+            scene.add(comSphere);
+
+            const plumbPoints = [new THREE.Vector3(0, 0.94, 0), new THREE.Vector3(0, 0.01, 0)];
+            const plumbGeo = new THREE.BufferGeometry().setFromPoints(plumbPoints);
+            const plumbMat = new THREE.LineDashedMaterial({
+                color: 0x10b981,
+                dashSize: 0.06,
+                gapSize: 0.04,
+                transparent: true,
+                opacity: 0.9,
+            });
+            const plumbLine = new THREE.Line(plumbGeo, plumbMat);
+            plumbLine.computeLineDistances();
+            scene.add(plumbLine);
+
+            const comGroundRing = new THREE.Mesh(
+                new THREE.RingGeometry(0.055, 0.085, 32),
+                new THREE.MeshBasicMaterial({ color: 0x10b981, side: THREE.DoubleSide, transparent: true, opacity: 0.9 })
+            );
+            comGroundRing.rotation.x = -Math.PI / 2;
+            comGroundRing.position.y = 0.008;
+            scene.add(comGroundRing);
+
+            // CoM Descent Trajectory Ribbon
+            const MAX_TRAIL = 42;
+            const trailPositions = new Float32Array(MAX_TRAIL * 3);
+            const trailGeo = new THREE.BufferGeometry();
+            trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPositions, 3));
+            trailGeo.setDrawRange(0, 0);
+            const trailMat = new THREE.LineBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.85 });
+            const trailLine = new THREE.Line(trailGeo, trailMat);
+            scene.add(trailLine);
+            const trailPoints = [];
+
+            // Pose keyframes (Standing -> Knee Buckle -> Ground Impact)
+            const POSE_STAND = {
+                head:      [0.00, 1.66,  0.00],
+                neck:      [0.00, 1.44,  0.00],
+                lShoulder: [-0.20, 1.42, 0.00],
+                rShoulder: [ 0.20, 1.42, 0.00],
+                lElbow:    [-0.27, 1.15, 0.04],
+                rElbow:    [ 0.27, 1.15, 0.04],
+                lWrist:    [-0.29, 0.89, 0.11],
+                rWrist:    [ 0.29, 0.89, 0.11],
+                pelvis:    [0.00, 0.94,  0.00],
+                lHip:      [-0.11, 0.93, 0.00],
+                rHip:      [ 0.11, 0.93, 0.00],
+                lKnee:     [-0.12, 0.50, 0.03],
+                rKnee:     [ 0.12, 0.50, 0.03],
+                lAnkle:    [-0.13, 0.08, 0.00],
+                rAnkle:    [ 0.13, 0.08, 0.00],
+                lFoot:     [-0.14, 0.03, 0.12],
+                rFoot:     [ 0.14, 0.03, 0.12],
+            };
+
+            const POSE_MID_BUCKLE = {
+                head:      [0.08, 1.18,  0.42],
+                neck:      [0.06, 0.98,  0.30],
+                lShoulder: [-0.15, 0.97, 0.30],
+                rShoulder: [ 0.26, 0.95, 0.28],
+                lElbow:    [-0.32, 0.82, 0.44],
+                rElbow:    [ 0.42, 0.78, 0.42],
+                lWrist:    [-0.40, 0.64, 0.58],
+                rWrist:    [ 0.48, 0.58, 0.56],
+                pelvis:    [0.02, 0.62,  0.06],
+                lHip:      [-0.09, 0.61, 0.06],
+                rHip:      [ 0.13, 0.61, 0.06],
+                lKnee:     [-0.15, 0.36, 0.24],
+                rKnee:     [ 0.18, 0.34, 0.22],
+                lAnkle:    [-0.13, 0.08, 0.00],
+                rAnkle:    [ 0.14, 0.08, -0.02],
+                lFoot:     [-0.14, 0.03, 0.11],
+                rFoot:     [ 0.15, 0.03, 0.09],
+            };
+
+            const POSE_FALLEN = {
+                head:      [0.14, 0.16,  0.86],
+                neck:      [0.10, 0.14,  0.64],
+                lShoulder: [-0.10, 0.14, 0.62],
+                rShoulder: [ 0.29, 0.13, 0.60],
+                lElbow:    [-0.30, 0.10, 0.74],
+                rElbow:    [ 0.46, 0.09, 0.70],
+                lWrist:    [-0.42, 0.07, 0.92],
+                rWrist:    [ 0.54, 0.07, 0.86],
+                pelvis:    [0.04, 0.12,  0.14],
+                lHip:      [-0.07, 0.12, 0.14],
+                rHip:      [ 0.15, 0.12, 0.14],
+                lKnee:     [-0.18, 0.16, -0.22],
+                rKnee:     [ 0.21, 0.11, -0.26],
+                lAnkle:    [-0.15, 0.08, -0.60],
+                rAnkle:    [ 0.18, 0.08, -0.64],
+                lFoot:     [-0.16, 0.05, -0.71],
+                rFoot:     [ 0.20, 0.05, -0.75],
+            };
+
+            function lerp(a, b, t) {
+                return a + (b - a) * t;
+            }
+
+            function sampleKeypoint(name, fallT, timeSec) {
+                let x, y, z;
+                if (fallT <= 0.45) {
+                    const u = fallT / 0.45;
+                    const easeU = u * u * (3 - 2 * u);
+                    x = lerp(POSE_STAND[name][0], POSE_MID_BUCKLE[name][0], easeU);
+                    y = lerp(POSE_STAND[name][1], POSE_MID_BUCKLE[name][1], easeU);
+                    z = lerp(POSE_STAND[name][2], POSE_MID_BUCKLE[name][2], easeU);
+                } else {
+                    const u = (fallT - 0.45) / 0.55;
+                    // Gravitational acceleration + slight impact settle
+                    const easeU = 1 - Math.pow(1 - u, 2.4);
+                    x = lerp(POSE_MID_BUCKLE[name][0], POSE_FALLEN[name][0], easeU);
+                    y = lerp(POSE_MID_BUCKLE[name][1], POSE_FALLEN[name][1], easeU);
+                    z = lerp(POSE_MID_BUCKLE[name][2], POSE_FALLEN[name][2], easeU);
+                }
+
+                // Natural breathing / idle balance sway when standing
+                if (fallT < 0.05) {
+                    const idleWeight = 1 - fallT * 20;
+                    const breath = Math.sin(timeSec * 2.1) * 0.012 * idleWeight;
+                    const sway = Math.sin(timeSec * 1.15) * 0.014 * idleWeight;
+                    if (name === 'head' || name === 'neck' || name.includes('Shoulder')) {
+                        x += sway;
+                        y += breath;
+                    } else if (name.includes('Elbow') || name.includes('Wrist')) {
+                        x += sway * 0.6;
+                        z += Math.sin(timeSec * 1.6) * 0.015 * idleWeight;
+                    }
+                }
+                return new THREE.Vector3(x, Math.max(0.03, y), z);
+            }
+
+            const UP = new THREE.Vector3(0, 1, 0);
+            const tmpDir = new THREE.Vector3();
+            const tmpMid = new THREE.Vector3();
+
+            // Color palettes
+            const COL_CYAN = new THREE.Color(0x38bdf8);
+            const COL_CYAN_EMISSIVE = new THREE.Color(0x0369a1);
+            const COL_JOINT_CYAN = new THREE.Color(0xbae6fd);
+            const COL_JOINT_EM_CYAN = new THREE.Color(0x22d3ee);
+            const COL_AMBER = new THREE.Color(0xf59e0b);
+            const COL_RED = new THREE.Color(0xef4444);
+            const COL_RED_EMISSIVE = new THREE.Color(0x991b1b);
+            const COL_JOINT_RED = new THREE.Color(0xfecaca);
+            const COL_JOINT_EM_RED = new THREE.Color(0xf43f5e);
+            const COL_GREEN = new THREE.Color(0x10b981);
+
+            // Simulation & Auto Demo state
+            let targetFall = 0; // 0 = Standing, 1 = Fallen
+            let currentFall = 0;
+            let autoDemoEnabled = true;
+            let autoDemoTimer = 0;
+            let prevFallenAlert = false;
+
+            // Live sparkline history (24 samples)
+            const SPARK_LEN = 24;
+            const sparkHistory = new Array(SPARK_LEN).fill(0.12);
+            let lastSparkSampleTime = 0;
+
+            // Cached DOM elements for live telemetry sync
+            const hudTorsoEl = document.getElementById('hud-torso-deg');
+            const hudComEl = document.getElementById('hud-com-y');
+            const hudStateEl = document.getElementById('hud-state-label');
+            const balancePillEl = document.getElementById('balance-status-pill');
+            const postureValEl = document.getElementById('hero-posture-value');
+            const postureAngEl = document.getElementById('hero-posture-angles');
+            const mobNumEl = document.getElementById('hero-mobility-num');
+            const mobArcEl = document.getElementById('hero-mobility-arc');
+            const mobStatusEl = document.getElementById('hero-mobility-status');
+            const fallCardEl = document.getElementById('hero-card-fall');
+            const fallTitleEl = document.getElementById('hero-fall-title');
+            const fallSubEl = document.getElementById('hero-fall-subtitle');
+            const fallConfEl = document.getElementById('hero-fall-conf');
+            const fallBarEl = document.getElementById('hero-fall-bar');
+            const sparkLineEl = document.getElementById('hero-spark-line');
+            const sparkAreaEl = document.getElementById('hero-spark-area');
+            const sparkDotEl = document.getElementById('hero-spark-dot');
+            const sparkValEl = document.getElementById('hero-spark-val');
+            const emailCardEl = document.getElementById('hero-card-email');
+            const emailTitleEl = document.getElementById('hero-email-title');
+            const emailTimeEl = document.getElementById('hero-email-time');
+            const simBtnEl = document.getElementById('btn-sim-fall');
+            const simBtnTextEl = document.getElementById('btn-sim-fall-text');
+            const autoDemoBtnEl = document.getElementById('btn-auto-demo');
+            const autoDemoTextEl = document.getElementById('btn-auto-demo-text');
+
+            if (autoDemoBtnEl && !autoDemoEnabled) {
+                autoDemoBtnEl.classList.remove('active');
+                if (autoDemoTextEl) autoDemoTextEl.textContent = 'Auto Off';
+            }
+
+            function syncSimButtons() {
+                if (simBtnEl && simBtnTextEl) {
+                    const isResetMode = targetFall === 1;
+                    simBtnEl.classList.toggle('is-reset', isResetMode);
+                    simBtnTextEl.textContent = isResetMode ? 'Reset Standing' : 'Simulate Fall';
+                }
+                if (autoDemoBtnEl && autoDemoTextEl) {
+                    autoDemoBtnEl.classList.toggle('active', autoDemoEnabled);
+                    autoDemoTextEl.textContent = autoDemoEnabled ? 'Auto Demo' : 'Manual';
+                }
+            }
+
+            function renderSparkline(prob, timeSec, isFallen) {
+                if (timeSec - lastSparkSampleTime >= 0.14) {
+                    lastSparkSampleTime = timeSec;
+                    const ripple = Math.sin(timeSec * 4.2) * 0.015 + Math.cos(timeSec * 2.7) * 0.01;
+                    const clamped = Math.max(0.05, Math.min(0.96, prob + ripple));
+                    sparkHistory.push(clamped);
+                    if (sparkHistory.length > SPARK_LEN) sparkHistory.shift();
+
+                    const w = 180;
+                    const h = 30;
+                    const stepX = w / (SPARK_LEN - 1);
+                    const pts = sparkHistory.map((v, idx) => {
+                        const x = (idx * stepX).toFixed(1);
+                        const y = (h - 3 - v * (h - 6)).toFixed(1);
+                        return `${x},${y}`;
+                    });
+                    const lastPt = pts[pts.length - 1].split(',');
+                    if (sparkLineEl) {
+                        sparkLineEl.setAttribute('points', pts.join(' '));
+                        sparkLineEl.setAttribute('stroke', isFallen ? '#E0475B' : (prob > 0.30 ? '#F5A623' : '#3F7FE0'));
+                    }
+                    if (sparkAreaEl) {
+                        sparkAreaEl.setAttribute('points', `0,${h} ${pts.join(' ')} ${w},${h}`);
+                    }
+                    if (sparkDotEl) {
+                        sparkDotEl.setAttribute('cx', lastPt[0]);
+                        sparkDotEl.setAttribute('cy', lastPt[1]);
+                        sparkDotEl.setAttribute('fill', isFallen ? '#E0475B' : (prob > 0.30 ? '#F5A623' : '#3F7FE0'));
+                    }
+                    if (sparkValEl) {
+                        sparkValEl.textContent = clamped.toFixed(2);
+                        sparkValEl.style.color = isFallen ? '#E0475B' : '';
+                    }
+                }
+            }
+
+            function updateTelemetryCards(fallT, torsoDeg, comY, timeSec) {
+                if (hudTorsoEl) hudTorsoEl.textContent = `${torsoDeg.toFixed(1)}°`;
+                if (hudComEl) hudComEl.textContent = `${comY.toFixed(2)}m`;
+
+                const isFallen = fallT > 0.65;
+                const isFalling = fallT > 0.18 && fallT <= 0.65;
+
+                if (hudStateEl) {
+                    hudStateEl.textContent = isFallen ? 'FALL CONFIRMED' : (isFalling ? 'DESCENDING' : 'STANDING');
+                    hudStateEl.style.color = isFallen ? '#FDA4AF' : (isFalling ? '#FCD34D' : '#6EE7B7');
+                }
+
+                screenEl.classList.toggle('is-fall-alert', isFallen);
+
+                if (balancePillEl) {
+                    balancePillEl.classList.toggle('is-critical', isFallen);
+                    if (isFallen) {
+                        balancePillEl.textContent = 'Balance: CRITICAL | Outside BoS (-14cm)';
+                    } else if (isFalling) {
+                        balancePillEl.textContent = 'Balance: UNSTABLE | Margin: +1cm';
+                    } else {
+                        balancePillEl.textContent = 'Balance: STABLE | Margin: +8cm';
+                    }
+                }
+
+                const kneeDeg = Math.round(lerp(175, 112, fallT));
+                const hipDeg = Math.round(lerp(175, 145, fallT));
+                if (postureValEl) {
+                    postureValEl.textContent = isFallen ? 'FALLEN' : (isFalling ? 'Bending' : 'Standing');
+                    postureValEl.classList.toggle('is-fallen', isFallen);
+                }
+                if (postureAngEl) {
+                    postureAngEl.textContent = `Torso ${Math.round(torsoDeg)}° · Hip / Knee ${hipDeg}° / ${kneeDeg}°`;
+                }
+
+                // Animate Mobility Donut: 96 -> 28
+                const mobScore = Math.round(lerp(96, 28, fallT));
+                if (mobNumEl) mobNumEl.textContent = String(mobScore);
+                if (mobArcEl) {
+                    const circumference = 188.5;
+                    mobArcEl.setAttribute('stroke-dashoffset', (circumference * (1 - mobScore / 100)).toFixed(1));
+                    mobArcEl.setAttribute('stroke', isFallen ? '#E0475B' : (isFalling ? '#F5A623' : '#22B07D'));
+                }
+                if (mobStatusEl) {
+                    mobStatusEl.textContent = isFallen ? 'Critical' : (isFalling ? 'Guarded' : 'Optimal');
+                    mobStatusEl.style.color = isFallen ? '#E0475B' : (isFalling ? '#F5A623' : '#22B07D');
+                }
+
+                // Animate Fall Confidence Bar & Sparkline: 12% -> 92%
+                const fallProb = lerp(0.12, 0.92, Math.min(1, fallT * 1.15));
+                const confPct = Math.round(fallProb * 100);
+                if (fallCardEl) fallCardEl.classList.toggle('is-alert-active', isFallen);
+                if (fallTitleEl) fallTitleEl.textContent = isFallen ? 'Fall detected' : (isFalling ? 'Fall candidate' : 'Fall risk');
+                if (fallSubEl) fallSubEl.textContent = isFallen ? 'Person #1 · SEVERE' : (isFalling ? 'Person #1 · VERIFYING' : 'Person #1 · MONITORING');
+                if (fallConfEl) fallConfEl.textContent = `${confPct}%`;
+                if (fallBarEl) fallBarEl.style.width = `${confPct}%`;
+
+                renderSparkline(fallProb, timeSec, isFallen);
+
+                if (emailTitleEl && emailTimeEl) {
+                    if (isFallen) {
+                        emailTitleEl.textContent = 'Email alert sent';
+                        emailTimeEl.textContent = 'Caregiver notified · Just now';
+                    } else {
+                        emailTitleEl.textContent = 'Email alerts armed';
+                        emailTimeEl.textContent = 'Auto-dispatch on confirmed fall';
+                    }
+                }
+
+                // GSAP alert pulse on fall confirmation transition
+                if (isFallen && !prevFallenAlert && typeof gsap !== 'undefined' && !reducedMotion) {
+                    if (fallCardEl) {
+                        gsap.fromTo(fallCardEl, { scale: 1 }, { scale: 1.05, duration: 0.2, yoyo: true, repeat: 1, ease: 'power2.out' });
+                    }
+                    if (emailCardEl) {
+                        gsap.fromTo(emailCardEl, { scale: 1 }, { scale: 1.04, duration: 0.22, delay: 0.14, yoyo: true, repeat: 1, ease: 'power2.out' });
+                    }
+                }
+                prevFallenAlert = isFallen;
+            }
+
+            window.setHeroCameraPreset = function setHeroCameraPreset(presetName) {
+                const preset = PRESETS[presetName];
+                if (!preset) return;
+                document.querySelectorAll('.viewport-presets .preset-pill').forEach((btn) => {
+                    btn.classList.toggle('active', btn.dataset.preset === presetName);
+                });
+                controls.autoRotate = false;
+                cameraAnim = {
+                    startPos: camera.position.clone(),
+                    startTarget: controls.target.clone(),
+                    endPos: preset.pos.clone(),
+                    endTarget: preset.target.clone(),
+                    progress: 0,
+                };
+            };
+
+            function setFallTarget(nextTarget) {
+                targetFall = nextTarget;
+                if (targetFall === 1) {
+                    trailPoints.length = 0;
+                } else {
+                    trailPoints.length = 0;
+                    trailGeo.setDrawRange(0, 0);
+                }
+                syncSimButtons();
+            }
+
+            window.toggleHeroFallSimulation = function toggleHeroFallSimulation() {
+                // Manual toggle disables auto demo loop so user has full control
+                autoDemoEnabled = false;
+                setFallTarget(targetFall === 0 ? 1 : 0);
+            };
+
+            window.toggleHeroAutoDemo = function toggleHeroAutoDemo() {
+                autoDemoEnabled = !autoDemoEnabled;
+                autoDemoTimer = 0;
+                syncSimButtons();
+            };
+
+            // Resize handling
+            function handleResize() {
+                const w = host.clientWidth;
+                const h = host.clientHeight;
+                if (!w || !h) return;
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+            }
+
+            if (typeof ResizeObserver !== 'undefined') {
+                new ResizeObserver(handleResize).observe(host);
+            } else {
+                window.addEventListener('resize', handleResize);
+            }
+
+            // Main render loop
+            let lastTime = performance.now();
+            let radarScale = 0.15;
+
+            function animate(now) {
+                requestAnimationFrame(animate);
+                const dt = Math.min(0.05, (now - lastTime) / 1000);
+                lastTime = now;
+                const timeSec = now * 0.001;
+
+                // Optional Auto Demo Loop (Standing 3.8s -> Fallen 3.8s -> Standing)
+                if (autoDemoEnabled) {
+                    autoDemoTimer += dt;
+                    if (targetFall === 0 && autoDemoTimer >= 3.8) {
+                        autoDemoTimer = 0;
+                        setFallTarget(1);
+                    } else if (targetFall === 1 && autoDemoTimer >= 3.8) {
+                        autoDemoTimer = 0;
+                        setFallTarget(0);
+                    }
+                }
+
+                // Smoothly advance fall state
+                if (Math.abs(targetFall - currentFall) > 0.001) {
+                    const speed = targetFall > currentFall ? 0.92 : 1.45;
+                    const step = dt * speed;
+                    currentFall = targetFall > currentFall
+                        ? Math.min(targetFall, currentFall + step)
+                        : Math.max(targetFall, currentFall - step);
+                } else {
+                    currentFall = targetFall;
+                }
+
+                // Sample current skeleton keypoints
+                const pts = {};
+                JOINT_NAMES.forEach((name) => {
+                    pts[name] = sampleKeypoint(name, currentFall, timeSec);
+                });
+
+                // Position head + orient along spine
+                headGroup.position.copy(pts.head);
+                const spineDir = pts.neck.clone().sub(pts.pelvis).normalize();
+                headGroup.quaternion.setFromUnitVectors(UP, spineDir);
+
+                // Position joint spheres
+                JOINT_NAMES.forEach((name) => {
+                    if (name !== 'head' && jointMeshes[name]) {
+                        jointMeshes[name].position.copy(pts[name]);
+                    }
+                });
+
+                // Position and orient capsule bones
+                boneMeshes.forEach((bone) => {
+                    const pA = pts[bone.a];
+                    const pB = pts[bone.b];
+                    tmpDir.subVectors(pB, pA);
+                    const len = Math.max(0.001, tmpDir.length());
+                    tmpMid.addVectors(pA, pB).multiplyScalar(0.5);
+                    bone.mesh.position.copy(tmpMid);
+                    bone.mesh.scale.set(bone.r, len, bone.r);
+                    bone.mesh.quaternion.setFromUnitVectors(UP, tmpDir.normalize());
+                });
+
+                // Compute Center of Mass & update plumb line
+                const comPos = pts.pelvis.clone().multiplyScalar(0.55)
+                    .addScaledVector(pts.neck, 0.35)
+                    .addScaledVector(pts.head, 0.10);
+                comSphere.position.copy(comPos);
+
+                const plumbArr = plumbLine.geometry.attributes.position.array;
+                plumbArr[0] = comPos.x; plumbArr[1] = comPos.y; plumbArr[2] = comPos.z;
+                plumbArr[3] = comPos.x; plumbArr[4] = 0.008; plumbArr[5] = comPos.z;
+                plumbLine.geometry.attributes.position.needsUpdate = true;
+                plumbLine.computeLineDistances();
+
+                comGroundRing.position.set(comPos.x, 0.008, comPos.z);
+
+                // Update CoM motion trail during descent
+                if (currentFall > 0.03 && currentFall < 0.99 && targetFall === 1) {
+                    const lastPt = trailPoints[trailPoints.length - 1];
+                    if (!lastPt || lastPt.distanceTo(comPos) > 0.025) {
+                        trailPoints.push(comPos.clone());
+                        if (trailPoints.length > MAX_TRAIL) trailPoints.shift();
+                        for (let i = 0; i < trailPoints.length; i++) {
+                            trailPositions[i * 3] = trailPoints[i].x;
+                            trailPositions[i * 3 + 1] = trailPoints[i].y;
+                            trailPositions[i * 3 + 2] = trailPoints[i].z;
+                        }
+                        trailGeo.attributes.position.needsUpdate = true;
+                        trailGeo.setDrawRange(0, trailPoints.length);
+                    }
+                }
+
+                // Interpolate colors based on fall progression
+                const alertT = Math.max(0, Math.min(1, (currentFall - 0.22) / 0.50));
+                limbMat.color.lerpColors(COL_CYAN, COL_RED, alertT);
+                limbMat.emissive.lerpColors(COL_CYAN_EMISSIVE, COL_RED_EMISSIVE, alertT);
+                headMat.color.lerpColors(COL_CYAN, COL_RED, alertT);
+                headMat.emissive.lerpColors(COL_CYAN_EMISSIVE, COL_RED_EMISSIVE, alertT);
+                jointMat.color.lerpColors(COL_JOINT_CYAN, COL_JOINT_RED, alertT);
+                jointMat.emissive.lerpColors(COL_JOINT_EM_CYAN, COL_JOINT_EM_RED, alertT);
+                comMat.color.lerpColors(COL_GREEN, COL_RED, alertT);
+                plumbMat.color.lerpColors(COL_GREEN, COL_RED, alertT);
+                comGroundRing.material.color.lerpColors(COL_GREEN, COL_RED, alertT);
+                bosMat.color.lerpColors(COL_AMBER, COL_RED, alertT);
+                alertPointLight.intensity = alertT * 1.4;
+
+                // Expanding floor radar pulse
+                radarScale += dt * (0.45 + alertT * 0.65);
+                if (radarScale > 1.45) radarScale = 0.15;
+                pulseRing.scale.setScalar(radarScale);
+                pulseRingMat.color.lerpColors(COL_CYAN, COL_RED, alertT);
+                pulseRingMat.opacity = (1 - (radarScale - 0.15) / 1.3) * 0.45;
+
+                // Torso tilt angle from vertical UP vector
+                const torsoAngleRad = Math.acos(Math.max(-1, Math.min(1, spineDir.dot(UP))));
+                const torsoDeg = (torsoAngleRad * 180) / Math.PI;
+                updateTelemetryCards(currentFall, torsoDeg, comPos.y, timeSec);
+
+                // Smooth camera preset transition
+                if (cameraAnim) {
+                    cameraAnim.progress = Math.min(1, cameraAnim.progress + dt * 2.8);
+                    const ease = 1 - Math.pow(1 - cameraAnim.progress, 3);
+                    camera.position.lerpVectors(cameraAnim.startPos, cameraAnim.endPos, ease);
+                    controls.target.lerpVectors(cameraAnim.startTarget, cameraAnim.endTarget, ease);
+                    if (cameraAnim.progress >= 1) {
+                        cameraAnim = null;
+                        if (!userInteracted) {
+                            controls.autoRotate = true;
+                        }
+                    }
+                }
+
+                controls.update();
+                renderer.render(scene, camera);
+            }
+
+            requestAnimationFrame(animate);
+        })();
+
+        // =====================================================================
+        // Choreographed Motion (GSAP + ScrollTrigger), Orbital Cards & Lenis
+        // =====================================================================
+        (function initMotionChoreography() {
+            // 1. Orbital Revolution for Telemetry Cards Around the 3D Viewport
+            const orbitalCards = [
+                { el: document.getElementById('hero-card-fall'),     baseAngle: -Math.PI / 4 },
+                { el: document.getElementById('hero-card-mobility'), baseAngle:  Math.PI / 4 },
+                { el: document.getElementById('hero-card-posture'),  baseAngle:  (3 * Math.PI) / 4 },
+                { el: document.getElementById('hero-card-email'),    baseAngle: -(3 * Math.PI) / 4 },
+            ].filter(item => item.el);
+
+            let orbitAngle = 0;
+            let orbitPaused = false;
+            const ORBIT_RX = 338;
+            const ORBIT_RY = 274;
+            const SUPERELLIPSE_P = 2 / 4.2;
+
+            function positionOrbitalCards(angleOffset) {
+                const isDesktopOrbit = window.innerWidth >= 1120;
+                orbitalCards.forEach((item) => {
+                    if (!isDesktopOrbit) {
+                        item.el.style.left = '';
+                        item.el.style.top = '';
+                        if (typeof gsap !== 'undefined') {
+                            gsap.set(item.el, { clearProps: 'xPercent,yPercent,transform' });
+                        }
+                        return;
+                    }
+                    if (typeof gsap !== 'undefined') {
+                        gsap.set(item.el, { xPercent: -50, yPercent: -50 });
+                    }
+                    const theta = item.baseAngle + angleOffset;
+                    const cosT = Math.cos(theta);
+                    const sinT = Math.sin(theta);
+                    const x = ORBIT_RX * Math.sign(cosT) * Math.pow(Math.abs(cosT), SUPERELLIPSE_P);
+                    const y = ORBIT_RY * Math.sign(sinT) * Math.pow(Math.abs(sinT), SUPERELLIPSE_P);
+                    item.el.style.left = `calc(50% + ${x.toFixed(1)}px)`;
+                    item.el.style.top = `calc(50% + ${y.toFixed(1)}px)`;
+                });
+            }
+
+            orbitalCards.forEach((item) => {
+                item.el.addEventListener('mouseenter', () => { orbitPaused = true; });
+                item.el.addEventListener('mouseleave', () => { orbitPaused = false; });
+            });
+
+            positionOrbitalCards(0);
+            window.addEventListener('resize', () => positionOrbitalCards(orbitAngle));
+
+            let lastOrbitTime = performance.now();
+            function tickOrbit(now) {
+                requestAnimationFrame(tickOrbit);
+                const dt = Math.min(0.05, (now - lastOrbitTime) / 1000);
+                lastOrbitTime = now;
+                if (!orbitPaused && window.innerWidth >= 1120) {
+                    orbitAngle += dt * 0.22; // ~28.5s per full 360deg revolution
+                    positionOrbitalCards(orbitAngle);
+                }
+            }
+            requestAnimationFrame(tickOrbit);
+
+            // 2. Lenis Smooth Scrolling synced with GSAP ticker
+            if (typeof Lenis !== 'undefined') {
+                const lenis = new Lenis({
+                    duration: 1.05,
+                    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+                    smoothWheel: true,
+                    touchMultiplier: 1.4,
+                });
+
+                if (typeof gsap !== 'undefined') {
+                    if (typeof ScrollTrigger !== 'undefined') {
+                        lenis.on('scroll', ScrollTrigger.update);
+                    }
+                    gsap.ticker.add((time) => {
+                        lenis.raf(time * 1000);
+                    });
+                    gsap.ticker.lagSmoothing(0);
+                } else {
+                    function raf(time) {
+                        lenis.raf(time);
+                        requestAnimationFrame(raf);
+                    }
+                    requestAnimationFrame(raf);
+                }
+            }
+
+            if (typeof gsap === 'undefined') return;
+            if (typeof ScrollTrigger !== 'undefined') {
+                gsap.registerPlugin(ScrollTrigger);
+            }
+
+            // Preserve centered origin on orbital cards before GSAP entrance
+            if (window.innerWidth >= 1120) {
+                gsap.set('.hero-right .floating-card', { xPercent: -50, yPercent: -50 });
+            }
+
+            // 3. Staggered Hero Entrance Choreography
+            const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+
+            tl.from('.site-header', { y: -18, opacity: 0, duration: 0.55, clearProps: 'transform,opacity' })
+              .from('.eyebrow-pill', { y: 16, opacity: 0, duration: 0.45, clearProps: 'transform,opacity' }, '-=0.3')
+              .from('.hero-title', { y: 26, opacity: 0, duration: 0.65, clearProps: 'transform,opacity' }, '-=0.25')
+              .from('.hero-desc', { y: 20, opacity: 0, duration: 0.55, clearProps: 'transform,opacity' }, '-=0.35')
+              .from('.hero-cta-group .btn', { y: 16, opacity: 0, duration: 0.45, stagger: 0.1, clearProps: 'transform,opacity' }, '-=0.3')
+              .from('.hero-notes-row .hero-note-item', { y: 14, opacity: 0, duration: 0.4, stagger: 0.08, clearProps: 'transform,opacity' }, '-=0.25')
+              .from('.main-viewport-card', { scale: 0.96, y: 20, opacity: 0, duration: 0.7, clearProps: 'transform,opacity' }, 0.22)
+              .from('.hero-right .floating-card', {
+                  scale: 0.85,
+                  opacity: 0,
+                  duration: 0.55,
+                  stagger: 0.1,
+                  clearProps: 'opacity',
+              }, 0.45);
+
+            // 4. Bento Feature Cards Scroll Reveal + Glass Spotlight & 3D Tilt
+            const featureCards = document.querySelectorAll('.feature-card');
+            if (featureCards.length) {
+                if (typeof ScrollTrigger !== 'undefined') {
+                    gsap.from(featureCards, {
+                        y: 24,
+                        opacity: 0,
+                        duration: 0.55,
+                        stagger: 0.1,
+                        ease: 'power2.out',
+                        clearProps: 'transform,opacity',
+                        scrollTrigger: {
+                            trigger: '.features-grid',
+                            start: 'top 92%',
+                            once: true,
+                        },
+                    });
+                }
+
+                // Glass spotlight + 3D perspective tilt on hover (pointer devices)
+                if (window.matchMedia('(pointer: fine)').matches) {
+                    featureCards.forEach((card) => {
+                        const rotX = gsap.quickTo(card, 'rotationX', { duration: 0.3, ease: 'power2.out' });
+                        const rotY = gsap.quickTo(card, 'rotationY', { duration: 0.3, ease: 'power2.out' });
+                        const liftY = gsap.quickTo(card, 'y', { duration: 0.3, ease: 'power2.out' });
+
+                        card.addEventListener('mousemove', (e) => {
+                            const rect = card.getBoundingClientRect();
+                            const x = e.clientX - rect.left;
+                            const y = e.clientY - rect.top;
+                            card.style.setProperty('--mouse-x', `${x}px`);
+                            card.style.setProperty('--mouse-y', `${y}px`);
+
+                            const nx = (x / rect.width) - 0.5;
+                            const ny = (y / rect.height) - 0.5;
+                            rotX(-ny * 8);
+                            rotY(nx * 10);
+                            liftY(-4);
+                        });
+
+                        card.addEventListener('mouseleave', () => {
+                            rotX(0);
+                            rotY(0);
+                            liftY(0);
+                        });
+                    });
+                }
+            }
+        })();
     </script>
 </body>
 </html>

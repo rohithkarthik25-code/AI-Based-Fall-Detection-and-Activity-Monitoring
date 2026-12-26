@@ -1,0 +1,21 @@
+# Exclude non-runtime files from Docker build context
+.git/
+.github/
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+docs/
+screenshots/
+fall_logs/
+tests/
+*.zip
+*.pdf
+*.pptx
+*.mp4
+!Demo Videos/*.mp4
+.env
+alert_config.json

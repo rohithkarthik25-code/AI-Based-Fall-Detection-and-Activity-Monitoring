@@ -1,5 +1,5 @@
 # Production Dockerfile for AI Fall Detection & Activity Monitoring
-# Optimized for Headless Cloud Containers (Render, Railway, AWS EC2, GCP, Azure)
+# Optimized for CPU-only Headless Cloud Containers (Render, Railway, AWS EC2, GCP, Azure)
 
 FROM python:3.11-slim
 
@@ -8,39 +8,43 @@ ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Install system libraries needed by OpenCV, MediaPipe, and PyTorch
+# Install system libraries needed by OpenCV, MediaPipe, and ffmpeg
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
     ffmpeg \
     libgl1 \
     libglib2.0-0 \
     libgomp1 \
     libsm6 \
     libxext6 \
-    libxrender-dev \
+    libxrender1 \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
-# Install Python dependencies first for caching
+# Install CPU-only PyTorch first to avoid multi-GB CUDA wheel bloat, then project dependencies
 COPY requirements.txt .
 RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu \
+        torch>=2.4.0 torchvision>=0.19.0 && \
     pip install --no-cache-dir -r requirements.txt
 
-# Copy all project code and model files
-COPY . .
+# Copy application source, models, frontend, and demo videos
+COPY src ./src
+COPY frontend ./frontend
+COPY ["Demo Videos", "./Demo Videos"]
+COPY web_server.py main.py pyproject.toml alert_config.template.json ./
+COPY yolov8n.pt pose_landmarker.task ./
 
-# Ensure data directories exist
-RUN mkdir -p fall_logs templates
+# Ensure runtime directories exist
+RUN mkdir -p fall_logs
 
 # Expose default web server port
 EXPOSE 8000
 
-# Healthcheck
+# Healthcheck against telemetry endpoint
 HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
   CMD curl -f http://localhost:8000/api/telemetry || exit 1
 
-# Start FastAPI web server on port 8000
-CMD ["python", "web_server.py", "--host", "0.0.0.0", "--port", "8000", "--source", "fall01.mp4"]
-
+# Start FastAPI web server using an included demo clip by default
+CMD ["python", "-m", "src.web.web_server", "--host", "0.0.0.0", "--port", "8000", "--source", "Demo Videos/Old_man_falling_from_chair_cd1e196a.mp4"]

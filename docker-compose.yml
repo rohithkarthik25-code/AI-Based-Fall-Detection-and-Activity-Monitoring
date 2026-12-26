@@ -1,5 +1,3 @@
-version: "3.8"
-
 services:
   fall-detection-app:
     build: .
@@ -9,10 +7,18 @@ services:
       - "8000:8000"
     environment:
       - PYTHONUNBUFFERED=1
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:8000,http://127.0.0.1:8000}
+      - SUPABASE_URL=${SUPABASE_URL:-}
+      - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY:-}
+      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY:-}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_APP_PASSWORD=${SMTP_APP_PASSWORD:-}
+      - SMTP_HOST=${SMTP_HOST:-smtp.gmail.com}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - ALERT_RECIPIENT_EMAIL=${ALERT_RECIPIENT_EMAIL:-}
+      - ALERT_FROM_NAME=${ALERT_FROM_NAME:-AegisMotion AI}
     volumes:
       - ./fall_logs:/app/fall_logs
-      - ./alert_config.json:/app/alert_config.json:ro
     # For live USB webcam passthrough on Linux hosts, uncomment below:
     # devices:
     #   - "/dev/video0:/dev/video0"
-
