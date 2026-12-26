@@ -1202,6 +1202,366 @@
         }
 
         /* ==========================================================================
+           BELOW-THE-FOLD ENGINEERING PROOF: BENCHMARKS & PIPELINE BENTO
+           ========================================================================== */
+        .proof-section {
+            padding: 18px 0 64px;
+        }
+
+        .section-header-row {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .section-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--primary-blue-dark);
+            background: var(--primary-blue-tint);
+            padding: 5px 12px;
+            border-radius: var(--radius-pill);
+            margin-bottom: 10px;
+        }
+
+        .section-title {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-heading);
+            line-height: 1.15;
+        }
+
+        .section-sub {
+            font-size: 15px;
+            color: var(--text-body);
+            max-width: 560px;
+            line-height: 1.5;
+        }
+
+        /* Benchmarks Strip */
+        .benchmarks-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+        }
+
+        .benchmark-card {
+            position: relative;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: var(--radius-card);
+            padding: 24px 22px;
+            border: 1px solid rgba(40, 60, 110, 0.08);
+            box-shadow: var(--shadow-flat);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+
+        .benchmark-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 36px rgba(40, 60, 110, 0.12);
+            border-color: rgba(63, 127, 224, 0.28);
+        }
+
+        .benchmark-val {
+            font-size: 38px;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: var(--text-heading);
+            line-height: 1.05;
+            font-variant-numeric: tabular-nums;
+            margin-bottom: 6px;
+        }
+
+        .benchmark-card[data-accent="blue"] .benchmark-val   { color: var(--primary-blue); }
+        .benchmark-card[data-accent="green"] .benchmark-val  { color: var(--success-green-text); }
+        .benchmark-card[data-accent="purple"] .benchmark-val { color: var(--chip-purple); }
+        .benchmark-card[data-accent="orange"] .benchmark-val { color: var(--chip-orange); }
+
+        .benchmark-label {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text-heading);
+            margin-bottom: 4px;
+        }
+
+        .benchmark-detail {
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .confusion-strip {
+            margin-top: 16px;
+            padding: 14px 20px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px solid rgba(63, 127, 224, 0.14);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 13px;
+            color: var(--text-body);
+        }
+
+        .confusion-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .cm-pill {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: var(--primary-blue-tint);
+            color: var(--primary-blue-dark);
+        }
+
+        .cm-pill.cm-tp {
+            background: var(--success-green-tint);
+            color: var(--success-green-text);
+        }
+
+        .cm-pill.cm-fn {
+            background: var(--danger-red-tint);
+            color: var(--danger-red-text);
+        }
+
+        /* Interactive Pipeline Architecture Bento */
+        .pipeline-bento-shell {
+            background: rgba(255, 255, 255, 0.90);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-radius: 24px;
+            padding: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            box-shadow: var(--shadow-floating);
+        }
+
+        .pipeline-stages-row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .pipeline-stage-tab {
+            position: relative;
+            text-align: left;
+            background: #F6F9FF;
+            border: 1px solid rgba(63, 127, 224, 0.14);
+            border-radius: 16px;
+            padding: 14px 14px 13px;
+            cursor: pointer;
+            font-family: var(--font-family);
+            transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .pipeline-stage-tab:hover {
+            transform: translateY(-2px);
+            border-color: rgba(63, 127, 224, 0.35);
+            background: #FFFFFF;
+        }
+
+        .pipeline-stage-tab.active {
+            background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+            border-color: #38BDF8;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+        }
+
+        .stage-step-num {
+            display: inline-block;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 10.5px;
+            font-weight: 700;
+            color: var(--primary-blue);
+            background: var(--primary-blue-tint);
+            padding: 2px 8px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+        }
+
+        .pipeline-stage-tab.active .stage-step-num {
+            background: rgba(56, 189, 248, 0.18);
+            color: #7DD3FC;
+        }
+
+        .stage-tab-title {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: var(--text-heading);
+            line-height: 1.25;
+            margin-bottom: 3px;
+        }
+
+        .pipeline-stage-tab.active .stage-tab-title {
+            color: #FFFFFF;
+        }
+
+        .stage-tab-sub {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--text-muted);
+            line-height: 1.3;
+        }
+
+        .pipeline-stage-tab.active .stage-tab-sub {
+            color: #94A3B8;
+        }
+
+        /* Stage Inspector Panel */
+        .pipeline-inspector {
+            background: radial-gradient(circle at 90% 15%, #16284F 0%, #0B1222 70%);
+            color: #E2E8F0;
+            border-radius: 18px;
+            padding: 24px 26px;
+            border: 1px solid rgba(56, 189, 248, 0.24);
+            display: grid;
+            grid-template-columns: 1.35fr 1fr;
+            gap: 24px;
+            align-items: center;
+        }
+
+        .inspector-badge-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .inspector-layer-pill {
+            font-size: 11px;
+            font-weight: 700;
+            color: #7DD3FC;
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.30);
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+
+        .inspector-module-pill {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 11px;
+            color: #A7F3D0;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.26);
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+
+        .inspector-title {
+            font-size: 22px;
+            font-weight: 800;
+            color: #FFFFFF;
+            margin-bottom: 8px;
+            letter-spacing: -0.01em;
+        }
+
+        .inspector-desc {
+            font-size: 14.5px;
+            line-height: 1.6;
+            color: #CBD5E1;
+            margin-bottom: 14px;
+        }
+
+        .inspector-bullets {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .inspector-bullets li {
+            font-size: 13px;
+            color: #E2E8F0;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .inspector-bullets li::before {
+            content: '▸';
+            color: #38BDF8;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .inspector-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .inspector-stat-box {
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            border-radius: 14px;
+            padding: 14px;
+        }
+
+        .inspector-stat-label {
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #94A3B8;
+            margin-bottom: 4px;
+        }
+
+        .inspector-stat-val {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 15px;
+            font-weight: 700;
+            color: #FFFFFF;
+        }
+
+        .inspector-actions-bar {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 10px;
+            border-top: 1px solid rgba(148, 163, 184, 0.16);
+            font-size: 12px;
+            color: #94A3B8;
+        }
+
+        .btn-next-stage {
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            background: rgba(56, 189, 248, 0.14);
+            color: #BAE6FD;
+            font-family: var(--font-family);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 14px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .btn-next-stage:hover {
+            background: rgba(56, 189, 248, 0.26);
+            color: #FFFFFF;
+        }
+
+        /* ==========================================================================
            FOOTER (CLEAN & MINIMAL)
            ========================================================================== */
         .site-footer {
@@ -1484,8 +1844,16 @@
                 width: 100% !important;
             }
 
-            .features-grid {
+            .features-grid, .benchmarks-grid {
                 grid-template-columns: repeat(2, 1fr);
+            }
+
+            .pipeline-stages-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .pipeline-inspector {
+                grid-template-columns: 1fr;
             }
         }
 
@@ -1620,9 +1988,21 @@
                 order: 5;
             }
 
-            .features-grid {
+            .features-grid, .benchmarks-grid, .pipeline-stages-row, .inspector-meta-grid {
                 grid-template-columns: 1fr;
                 gap: 12px;
+            }
+
+            .section-title {
+                font-size: 24px;
+            }
+
+            .pipeline-bento-shell, .pipeline-inspector {
+                padding: 16px;
+            }
+
+            .pipeline-inspector {
+                grid-template-columns: 1fr;
             }
 
             .site-footer {
@@ -1969,6 +2349,137 @@
                     </div>
                 </a>
 
+            </div>
+        </section>
+
+        <!-- Section 2: Verified Benchmarks Strip (GSAP Animated Counters) -->
+        <section class="proof-section" id="verified-benchmarks" aria-labelledby="benchmarks-heading">
+            <div class="section-header-row">
+                <div>
+                    <div class="section-eyebrow">Verified Evaluation</div>
+                    <h2 class="section-title" id="benchmarks-heading">Clinical Sensitivity Meets Real-Time Edge Speed</h2>
+                </div>
+                <p class="section-sub">
+                    Benchmarked end-to-end on the UR Fall Detection Dataset (URFD) across fall &amp; daily-living clips, backed by automated regression &amp; security tests.
+                </p>
+            </div>
+
+            <div class="benchmarks-grid">
+                <div class="benchmark-card" data-accent="blue">
+                    <div class="benchmark-val" data-count-target="93.33" data-count-decimals="2" data-count-suffix="%">93.33%</div>
+                    <div class="benchmark-label">URFD Sensitivity (Recall)</div>
+                    <div class="benchmark-detail">28 of 30 fall incidents detected; prioritizes life-safety recall over missed alarms.</div>
+                </div>
+                <div class="benchmark-card" data-accent="green">
+                    <div class="benchmark-val" data-count-target="86.15" data-count-decimals="2" data-count-suffix="%">86.15%</div>
+                    <div class="benchmark-label">F1 Score</div>
+                    <div class="benchmark-detail">80.00% precision &amp; 85.00% accuracy across 60 URFD fall and ADL sequences.</div>
+                </div>
+                <div class="benchmark-card" data-accent="purple">
+                    <div class="benchmark-val" data-count-target="33" data-count-decimals="0" data-count-suffix="">33</div>
+                    <div class="benchmark-label">3D Metric Landmarks</div>
+                    <div class="benchmark-detail">Hip-centered world coordinates in meters, invariant to camera pitch and tilt.</div>
+                </div>
+                <div class="benchmark-card" data-accent="orange">
+                    <div class="benchmark-val" data-count-target="132" data-count-decimals="0" data-count-suffix="">132</div>
+                    <div class="benchmark-label">Passing Automated Tests</div>
+                    <div class="benchmark-detail">Covers 3D math, state machine, API security, SSRF validation &amp; WebSocket telemetry.</div>
+                </div>
+            </div>
+
+            <div class="confusion-strip" aria-label="URFD Confusion Matrix Summary">
+                <div><strong>URFD Confusion Matrix</strong> (30 Fall + 30 ADL clips · 25–30 FPS CPU-only)</div>
+                <div class="confusion-pills">
+                    <span class="cm-pill cm-tp">TP = 28</span>
+                    <span class="cm-pill cm-fn">FN = 2</span>
+                    <span class="cm-pill">FP = 7</span>
+                    <span class="cm-pill cm-tp">TN = 23</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Interactive Pipeline Architecture Bento -->
+        <section class="proof-section" id="pipeline-architecture" aria-labelledby="pipeline-heading">
+            <div class="section-header-row">
+                <div>
+                    <div class="section-eyebrow">System Architecture</div>
+                    <h2 class="section-title" id="pipeline-heading">End-to-End Inference &amp; Alerting Pipeline</h2>
+                </div>
+                <p class="section-sub">
+                    Click any stage below to inspect the exact computer-vision models, biomechanical state logic, and cloud security invariants running in production.
+                </p>
+            </div>
+
+            <div class="pipeline-bento-shell">
+                <div class="pipeline-stages-row" role="tablist" aria-label="Pipeline Architecture Stages">
+                    <button type="button" class="pipeline-stage-tab active" role="tab" aria-selected="true" data-stage="0" onclick="selectPipelineStage(0)">
+                        <span class="stage-step-num">01 · DETECT</span>
+                        <div class="stage-tab-title">YOLOv8n + ByteTrack</div>
+                        <div class="stage-tab-sub">Multi-person tracking</div>
+                    </button>
+                    <button type="button" class="pipeline-stage-tab" role="tab" aria-selected="false" data-stage="1" onclick="selectPipelineStage(1)">
+                        <span class="stage-step-num">02 · POSE</span>
+                        <div class="stage-tab-title">MediaPipe 3D</div>
+                        <div class="stage-tab-sub">33 metric landmarks</div>
+                    </button>
+                    <button type="button" class="pipeline-stage-tab" role="tab" aria-selected="false" data-stage="2" onclick="selectPipelineStage(2)">
+                        <span class="stage-step-num">03 · SCORE</span>
+                        <div class="stage-tab-title">14-Signal Scorer &amp; State Machine</div>
+                        <div class="stage-tab-sub">Biomechanical gating</div>
+                    </button>
+                    <button type="button" class="pipeline-stage-tab" role="tab" aria-selected="false" data-stage="3" onclick="selectPipelineStage(3)">
+                        <span class="stage-step-num">04 · VERIFY</span>
+                        <div class="stage-tab-title">AI Video Defense</div>
+                        <div class="stage-tab-sub">2D FFT &amp; kinematics</div>
+                    </button>
+                    <button type="button" class="pipeline-stage-tab" role="tab" aria-selected="false" data-stage="4" onclick="selectPipelineStage(4)">
+                        <span class="stage-step-num">05 · ALERT</span>
+                        <div class="stage-tab-title">Supabase RLS + Atomic SMTP</div>
+                        <div class="stage-tab-sub">Idempotent dispatch</div>
+                    </button>
+                </div>
+
+                <div class="pipeline-inspector" id="pipeline-inspector" role="tabpanel" aria-live="polite">
+                    <div id="inspector-left">
+                        <div class="inspector-badge-row">
+                            <span class="inspector-layer-pill" id="insp-layer">Stage 01 · Detection &amp; Tracking</span>
+                            <span class="inspector-module-pill" id="insp-module">src/core/yolo_detector.py · person_tracker.py</span>
+                        </div>
+                        <h3 class="inspector-title" id="insp-title">YOLOv8 Nano + Persistent ByteTrack</h3>
+                        <p class="inspector-desc" id="insp-desc">
+                            Zero-buffer-lag capture feeds YOLOv8n person detection paired with ByteTrack association, preserving per-person biomechanical history across brief occlusions or rapid falls.
+                        </p>
+                        <ul class="inspector-bullets" id="insp-bullets">
+                            <li>Adaptive confidence thresholds: 0.35 normal monitoring, 0.30 post-recovery, 0.25 during active fall events.</li>
+                            <li>Per-subject state dictionary isolates fall timers, velocity buffers, and ADL durations across multi-person scenes.</li>
+                            <li>ZeroLatencyWebcamReader daemon thread continuously drains OpenCV buffers to keep live camera latency minimal.</li>
+                        </ul>
+                    </div>
+
+                    <div class="inspector-meta-grid" id="inspector-stats">
+                        <div class="inspector-stat-box">
+                            <div class="inspector-stat-label">Primary Model</div>
+                            <div class="inspector-stat-val" id="insp-stat-0-val">YOLOv8n</div>
+                        </div>
+                        <div class="inspector-stat-box">
+                            <div class="inspector-stat-label">Tracker</div>
+                            <div class="inspector-stat-val" id="insp-stat-1-val">ByteTrack IDs</div>
+                        </div>
+                        <div class="inspector-stat-box">
+                            <div class="inspector-stat-label">Confidence Mode</div>
+                            <div class="inspector-stat-val" id="insp-stat-2-val">0.35 → 0.25</div>
+                        </div>
+                        <div class="inspector-stat-box">
+                            <div class="inspector-stat-label">Stream Output</div>
+                            <div class="inspector-stat-val" id="insp-stat-3-val">MJPEG + WS</div>
+                        </div>
+                    </div>
+
+                    <div class="inspector-actions-bar">
+                        <span id="insp-footer-note">Stage 1 of 5 · Click any stage tab above or step forward</span>
+                        <button type="button" class="btn-next-stage" onclick="nextPipelineStage()">Next Stage →</button>
+                    </div>
+                </div>
             </div>
         </section>
     </main>
@@ -3133,6 +3644,214 @@
                     });
                 }
             }
+
+            // 5. Verified Benchmarks Animated Counters & Scroll Reveals
+            const benchmarkCards = document.querySelectorAll('.benchmark-card');
+            if (benchmarkCards.length && typeof ScrollTrigger !== 'undefined') {
+                gsap.from(benchmarkCards, {
+                    y: 26,
+                    opacity: 0,
+                    duration: 0.55,
+                    stagger: 0.09,
+                    ease: 'power2.out',
+                    clearProps: 'transform,opacity',
+                    scrollTrigger: {
+                        trigger: '#verified-benchmarks',
+                        start: 'top 86%',
+                        once: true,
+                    },
+                });
+            }
+
+            document.querySelectorAll('.benchmark-val[data-count-target]').forEach((el) => {
+                const target = parseFloat(el.dataset.countTarget);
+                const decimals = parseInt(el.dataset.countDecimals || '0', 10);
+                const suffix = el.dataset.countSuffix || '';
+                if (isNaN(target)) return;
+
+                const counter = { val: 0 };
+                const animConfig = {
+                    val: target,
+                    duration: 1.35,
+                    ease: 'power2.out',
+                    onUpdate: () => {
+                        el.textContent = `${counter.val.toFixed(decimals)}${suffix}`;
+                    },
+                };
+
+                if (typeof ScrollTrigger !== 'undefined') {
+                    animConfig.scrollTrigger = {
+                        trigger: '#verified-benchmarks',
+                        start: 'top 86%',
+                        once: true,
+                    };
+                }
+                gsap.to(counter, animConfig);
+            });
+
+            if (typeof ScrollTrigger !== 'undefined') {
+                gsap.from('.pipeline-bento-shell', {
+                    y: 28,
+                    opacity: 0,
+                    duration: 0.65,
+                    ease: 'power2.out',
+                    clearProps: 'transform,opacity',
+                    scrollTrigger: {
+                        trigger: '#pipeline-architecture',
+                        start: 'top 86%',
+                        once: true,
+                    },
+                });
+            }
+        })();
+
+        // =====================================================================
+        // Interactive Pipeline Architecture Inspector
+        // =====================================================================
+        (function initPipelineInspector() {
+            const STAGES = [
+                {
+                    layer: 'Stage 01 · Detection & Tracking',
+                    module: 'src/core/yolo_detector.py · person_tracker.py',
+                    title: 'YOLOv8 Nano + Persistent ByteTrack',
+                    desc: 'Zero-buffer-lag capture feeds YOLOv8n person detection paired with ByteTrack association, preserving per-person biomechanical history across brief occlusions or rapid falls.',
+                    bullets: [
+                        'Adaptive confidence thresholds: 0.35 normal monitoring, 0.30 post-recovery, 0.25 during active fall events.',
+                        'Per-subject state dictionary isolates fall timers, velocity buffers, and ADL durations across multi-person scenes.',
+                        'ZeroLatencyWebcamReader daemon thread continuously drains OpenCV buffers to keep live camera latency minimal.',
+                    ],
+                    stats: [
+                        { label: 'Primary Model', val: 'YOLOv8n' },
+                        { label: 'Tracker', val: 'ByteTrack IDs' },
+                        { label: 'Confidence Mode', val: '0.35 -> 0.25' },
+                        { label: 'Stream Output', val: 'MJPEG + WS' },
+                    ],
+                },
+                {
+                    layer: 'Stage 02 · 3D Pose Extraction',
+                    module: 'src/core/pose_estimator.py · visualizer_3d.py',
+                    title: 'MediaPipe Pose Landmarker (2D + Metric 3D)',
+                    desc: 'Extracts 33 anatomical keypoints in both 2D pixel space and hip-centered metric 3D world coordinates (meters), driving real-time WebGL and OpenCV 3D skeleton rendering.',
+                    bullets: [
+                        'Metric 3D world_landmarks keep torso pitch and Center of Mass measurements invariant to camera tilt.',
+                        'FastAPI WebSocket (/ws/telemetry) pushes frame-synced 3D landmarks to Three.js at sub-10ms polling latency.',
+                        'Supports interactive orbit controls and Front / Side / Top / Isometric presets across both desktop and web UI.',
+                    ],
+                    stats: [
+                        { label: 'Keypoints', val: '33 Landmarks' },
+                        { label: 'Coordinate Space', val: 'Metric 3D (m)' },
+                        { label: 'WebGL Client', val: 'Three.js' },
+                        { label: 'Transport', val: 'WebSocket JSON' },
+                    ],
+                },
+                {
+                    layer: 'Stage 03 · Biomechanical Scoring & ADL',
+                    module: 'weighted_scoring.py · temporal_state_machine.py',
+                    title: '14-Signal Scorer & Temporal State Machine',
+                    desc: 'Evaluates 14 biomechanical signals with upward-recovery suppression and feeds an 8-frame temporal state machine to confirm true falls while filtering bending or sitting.',
+                    bullets: [
+                        'Scores torso angle, hip/head velocity, height drop, aspect ratio, collapse, bilateral asymmetry, and stillness.',
+                        '8-frame confirmation window (plus >0.55 instant override) and 5-frame upright geometry reset suppress false positives.',
+                        'Simultaneously classifies 6 ADL postures (Standing, Sitting, Walking, Bending, Lying Down, Fallen) with duration tracking.',
+                    ],
+                    stats: [
+                        { label: 'Signal Factors', val: '14 Signals' },
+                        { label: 'Confirm Window', val: '8 Frames' },
+                        { label: 'Severity Tiers', val: 'Mild / Mod / Sev' },
+                        { label: 'ADL Classes', val: '6 Postures' },
+                    ],
+                },
+                {
+                    layer: 'Stage 04 · Synthetic Media Defense',
+                    module: 'src/core/ai_video_detector.py',
+                    title: 'Multi-Modal AI / Deepfake Video Defense',
+                    desc: 'Guards safety workflows against spoofed or AI-generated fall clips by analyzing spatial frequency artifacts, texture sharpness, optical flow, and Newtonian kinematics.',
+                    bullets: [
+                        '2D FFT spectral checkerboard ratio and spectral slope detect synthetic diffusion/GAN upsampling patterns.',
+                        'Measures skeletal bone-length rigidity across frames to catch unnatural anatomical morphing.',
+                        'Checks optical flow coherence and downward gravitational acceleration against physical free-fall bounds.',
+                    ],
+                    stats: [
+                        { label: 'Spectral Check', val: '2D FFT Ratio' },
+                        { label: 'Physics Check', val: 'Gravity & Flow' },
+                        { label: 'Anatomy Check', val: 'Bone Rigidity' },
+                        { label: 'Verdicts', val: 'Real / AI / Inc' },
+                    ],
+                },
+                {
+                    layer: 'Stage 05 · Cloud Ledger & Alerting',
+                    module: 'email_alert_service.py · send-email.js · supabase/',
+                    title: 'Supabase RLS + Atomic Idempotent SMTP Alerts',
+                    desc: 'Logs confirmed incidents to CSV and Supabase PostgreSQL with snapshot uploads, Google OAuth role enforcement, and race-free email dispatch with strict SSRF protection.',
+                    bullets: [
+                        'Verifies caller JWT server-side via Supabase Auth (/auth/v1/user) and enforces ownership or admin role + block status.',
+                        'Atomic DB claim (email_status = CLAIMED with 2-minute lock) prevents duplicate caregiver emails under concurrency.',
+                        'Strict UUID .jpg regex validation blocks SSRF before fetching incident snapshots from Supabase Storage.',
+                    ],
+                    stats: [
+                        { label: 'Database Auth', val: 'Postgres + RLS' },
+                        { label: 'Concurrency', val: 'Atomic Claim' },
+                        { label: 'SSRF Defense', val: 'Strict UUID Regex' },
+                        { label: 'Audio Escalation', val: '2-Phase Alarm' },
+                    ],
+                },
+            ];
+
+            let currentStageIdx = 0;
+
+            window.selectPipelineStage = function selectPipelineStage(idx) {
+                const stage = STAGES[idx];
+                if (!stage) return;
+                currentStageIdx = idx;
+
+                document.querySelectorAll('.pipeline-stage-tab').forEach((btn, i) => {
+                    const active = i === idx;
+                    btn.classList.toggle('active', active);
+                    btn.setAttribute('aria-selected', active ? 'true' : 'false');
+                });
+
+                const setEl = (id, text) => {
+                    const el = document.getElementById(id);
+                    if (el) el.textContent = text;
+                };
+
+                setEl('insp-layer', stage.layer);
+                setEl('insp-module', stage.module);
+                setEl('insp-title', stage.title);
+                setEl('insp-desc', stage.desc);
+                setEl('insp-footer-note', `Stage ${idx + 1} of ${STAGES.length} · Click any stage tab above or step forward`);
+
+                const bulletsEl = document.getElementById('insp-bullets');
+                if (bulletsEl) {
+                    bulletsEl.innerHTML = '';
+                    stage.bullets.forEach((b) => {
+                        const li = document.createElement('li');
+                        li.textContent = b;
+                        bulletsEl.appendChild(li);
+                    });
+                }
+
+                const statBoxes = document.querySelectorAll('#inspector-stats .inspector-stat-box');
+                stage.stats.forEach((st, i) => {
+                    if (!statBoxes[i]) return;
+                    const labelEl = statBoxes[i].querySelector('.inspector-stat-label');
+                    const valEl = statBoxes[i].querySelector('.inspector-stat-val');
+                    if (labelEl) labelEl.textContent = st.label;
+                    if (valEl) valEl.textContent = st.val;
+                });
+
+                if (typeof gsap !== 'undefined') {
+                    gsap.fromTo(
+                        ['#inspector-left', '#inspector-stats'],
+                        { y: 8, opacity: 0.45 },
+                        { y: 0, opacity: 1, duration: 0.32, stagger: 0.05, ease: 'power2.out', clearProps: 'transform,opacity' }
+                    );
+                }
+            };
+
+            window.nextPipelineStage = function nextPipelineStage() {
+                window.selectPipelineStage((currentStageIdx + 1) % STAGES.length);
+            };
         })();
     </script>
 </body>
