@@ -384,15 +384,42 @@
         }
 
         .hero-section {
-            padding-top: 44px;
-            padding-bottom: 40px;
+            position: relative;
+            padding-top: 38px;
+            padding-bottom: 36px;
+        }
+
+        .hero-full-canvas {
+            position: absolute;
+            top: -80px;
+            bottom: 0;
+            left: 50%;
+            width: 100vw;
+            transform: translateX(-50%);
+            z-index: 1;
+            pointer-events: auto;
+            cursor: grab;
+        }
+
+        .hero-full-canvas:active {
+            cursor: grabbing;
+        }
+
+        .hero-full-canvas canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+            outline: none;
         }
 
         .hero-grid {
+            position: relative;
+            z-index: 5;
             display: grid;
             grid-template-columns: 430px 1fr;
             gap: 28px;
             align-items: center;
+            pointer-events: none;
         }
 
         /* Left Column Content */
@@ -400,6 +427,11 @@
             display: flex;
             flex-direction: column;
             align-items: flex-start;
+            pointer-events: none;
+        }
+
+        .hero-left > * {
+            pointer-events: auto;
         }
 
         /* Eyebrow Pill */
@@ -517,18 +549,27 @@
         }
 
         /* ==========================================================================
-           RIGHT COLUMN: ORBITAL 3D STAGE & REVOLVING TELEMETRY CARDS
+           RIGHT COLUMN: OPEN-SPACE ORBITAL 3D STAGE & GLASS CONTROL DOCK
            ========================================================================== */
         .hero-right {
             position: relative;
             width: 100%;
             max-width: 860px;
-            height: 650px;
             margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            pointer-events: none;
+        }
+
+        .hero-orbital-stage {
+            position: relative;
+            width: 100%;
+            height: 540px;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 0;
+            pointer-events: none;
         }
 
         .hero-orbit-svg {
@@ -548,36 +589,52 @@
             animation: orbitDashFlow 3.5s linear infinite;
         }
 
-        /* 1. Main Central Card: 3D Skeleton Viewport */
-        .main-viewport-card {
-            background: var(--bg-card);
-            border-radius: var(--radius-card);
-            padding: 16px 18px;
-            box-shadow: var(--shadow-floating);
+        /* Sleek Floating Glass Control Dock (No Confining Box Around Skeleton) */
+        .hero-stage-dock {
             position: relative;
-            z-index: 5;
-            border: 1px solid rgba(255, 255, 255, 0.85);
-            width: 406px;
-            flex-shrink: 0;
+            z-index: 12;
+            pointer-events: auto;
+            width: 100%;
+            max-width: 600px;
+            margin-top: -6px;
+            padding: 12px 16px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.92);
+            box-shadow: 0 12px 32px rgba(27, 42, 74, 0.10);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
         }
 
-        .main-card-header {
+        .hero-stage-dock.is-fall-alert {
+            border-color: rgba(224, 71, 91, 0.45);
+            box-shadow: 0 14px 36px rgba(224, 71, 91, 0.16);
+        }
+
+        .dock-top-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            flex-wrap: nowrap;
+            flex-wrap: wrap;
             gap: 8px;
-            margin-bottom: 12px;
+        }
+
+        .dock-title-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
         }
 
         .main-card-title {
-            font-size: 14px;
+            font-size: 13.5px;
             font-weight: 800;
             color: var(--text-heading);
-            min-width: 0;
             white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
         }
 
         .badge-threejs {
@@ -585,82 +642,32 @@
             font-weight: 700;
             color: var(--primary-blue-dark);
             background-color: var(--primary-blue-tint);
-            padding: 4px 10px;
+            padding: 3px 9px;
             border-radius: var(--radius-pill);
             flex-shrink: 0;
             white-space: nowrap;
         }
 
-        /* Viewport Canvas Container (Dark Holographic Three.js Stage) */
-        .viewport-screen {
-            width: 100%;
-            height: 292px;
-            background: radial-gradient(circle at 50% 42%, #132247 0%, #091022 68%, #060A16 100%);
-            border-radius: var(--radius-viewport);
-            position: relative;
-            overflow: hidden;
+        .dock-telemetry-inline {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dock-telemetry-inline strong {
+            color: var(--text-heading);
+        }
+
+        .dock-controls-row {
             display: flex;
             align-items: center;
-            justify-content: center;
-            border: 1px solid rgba(56, 189, 248, 0.22);
-            box-shadow: inset 0 0 36px rgba(15, 23, 42, 0.75), 0 8px 24px rgba(15, 23, 42, 0.14);
-            transition: border-color 0.35s ease, box-shadow 0.35s ease;
-        }
-
-        .viewport-screen.is-fall-alert {
-            border-color: rgba(239, 68, 68, 0.72);
-            box-shadow: inset 0 0 42px rgba(239, 68, 68, 0.24), 0 0 28px rgba(239, 68, 68, 0.28);
-        }
-
-        .viewport-canvas-host {
-            width: 100%;
-            height: 100%;
-            position: relative;
-            cursor: grab;
-        }
-
-        .viewport-canvas-host:active {
-            cursor: grabbing;
-        }
-
-        .viewport-canvas-host canvas {
-            display: block;
-            width: 100% !important;
-            height: 100% !important;
-            outline: none;
-        }
-
-        /* Overlaid 3D Viewport HUD & Controls */
-        .viewport-hud-top {
-            position: absolute;
-            top: 10px;
-            left: 10px;
-            right: 10px;
-            display: flex;
-            align-items: flex-start;
             justify-content: space-between;
-            gap: 6px;
-            pointer-events: none;
-            z-index: 6;
-        }
-
-        .viewport-telemetry-chip {
-            background: rgba(9, 16, 34, 0.76);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid rgba(56, 189, 248, 0.25);
-            border-radius: 9px;
-            padding: 5px 8px;
-            color: #BAE6FD;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-size: 9.5px;
-            line-height: 1.3;
-            letter-spacing: 0.01em;
-            pointer-events: auto;
-        }
-
-        .viewport-telemetry-chip strong {
-            color: #FFFFFF;
+            flex-wrap: wrap;
+            gap: 8px;
         }
 
         .viewport-presets {
@@ -669,81 +676,56 @@
             gap: 2px;
             padding: 3px;
             border-radius: 999px;
-            background: rgba(9, 16, 34, 0.76);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid rgba(148, 163, 184, 0.22);
-            pointer-events: auto;
+            background: rgba(232, 240, 253, 0.85);
+            border: 1px solid rgba(63, 127, 224, 0.16);
         }
 
         .preset-pill {
             border: none;
             background: transparent;
-            color: #94A3B8;
+            color: var(--text-body);
             font-family: var(--font-family);
-            font-size: 10px;
+            font-size: 11px;
             font-weight: 700;
-            padding: 4px 8px;
+            padding: 4px 9px;
             border-radius: 999px;
             cursor: pointer;
             transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
         }
 
         .preset-pill:hover {
-            color: #F8FAFC;
-            background: rgba(56, 189, 248, 0.14);
+            color: var(--primary-blue-dark);
+            background: rgba(63, 127, 224, 0.12);
         }
 
         .preset-pill.active {
             background: linear-gradient(135deg, #0EA5E9 0%, #3F7FE0 100%);
             color: #FFFFFF;
-            box-shadow: 0 2px 10px rgba(14, 165, 233, 0.45);
+            box-shadow: 0 2px 10px rgba(63, 127, 224, 0.35);
         }
 
-        .viewport-hud-bottom {
-            position: absolute;
-            bottom: 12px;
-            left: 12px;
-            right: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            pointer-events: none;
-            z-index: 6;
-        }
-
-        .viewport-hint-pill {
-            background: rgba(9, 16, 34, 0.68);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            border: 1px solid rgba(148, 163, 184, 0.18);
-            color: #94A3B8;
-            font-size: 11px;
-            font-weight: 600;
-            padding: 5px 10px;
-            border-radius: 999px;
+        .preset-divider {
+            width: 1px;
+            height: 14px;
+            background: rgba(63, 127, 224, 0.2);
+            margin: 0 2px;
         }
 
         .viewport-hud-bottom-actions {
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            pointer-events: auto;
         }
 
         .btn-auto-demo {
-            pointer-events: auto;
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 7px 12px;
+            padding: 6px 12px;
             border-radius: 999px;
-            border: 1px solid rgba(56, 189, 248, 0.35);
-            background: rgba(9, 16, 34, 0.78);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            color: #BAE6FD;
+            border: 1px solid rgba(63, 127, 224, 0.25);
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--text-heading);
             font-family: var(--font-family);
             font-size: 11px;
             font-weight: 700;
@@ -753,14 +735,13 @@
 
         .btn-auto-demo:hover {
             transform: translateY(-1px);
-            border-color: rgba(56, 189, 248, 0.7);
-            color: #FFFFFF;
+            border-color: var(--primary-blue);
         }
 
         .btn-auto-demo.active {
-            border-color: rgba(16, 185, 129, 0.65);
-            background: rgba(6, 78, 59, 0.72);
-            color: #6EE7B7;
+            border-color: rgba(16, 185, 129, 0.45);
+            background: var(--success-green-tint);
+            color: var(--success-green-text);
         }
 
         .auto-demo-dot {
@@ -771,36 +752,35 @@
         }
 
         .btn-sim-fall {
-            pointer-events: auto;
             display: inline-flex;
             align-items: center;
             gap: 7px;
-            padding: 7px 14px;
+            padding: 6px 14px;
             border-radius: 999px;
-            border: 1px solid rgba(244, 63, 94, 0.55);
-            background: linear-gradient(135deg, rgba(225, 29, 72, 0.92) 0%, rgba(190, 18, 60, 0.95) 100%);
+            border: 1px solid rgba(225, 29, 72, 0.45);
+            background: linear-gradient(135deg, #E11D48 0%, #BE123C 100%);
             color: #FFFFFF;
             font-family: var(--font-family);
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 700;
             cursor: pointer;
-            box-shadow: 0 4px 16px rgba(225, 29, 72, 0.38);
+            box-shadow: 0 4px 14px rgba(225, 29, 72, 0.30);
             transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.25s ease, border-color 0.25s ease;
         }
 
         .btn-sim-fall:hover {
             transform: translateY(-1px);
-            box-shadow: 0 6px 22px rgba(225, 29, 72, 0.55);
+            box-shadow: 0 6px 20px rgba(225, 29, 72, 0.45);
         }
 
         .btn-sim-fall.is-reset {
-            border-color: rgba(16, 185, 129, 0.55);
-            background: linear-gradient(135deg, rgba(16, 185, 129, 0.92) 0%, rgba(5, 150, 105, 0.95) 100%);
-            box-shadow: 0 4px 16px rgba(16, 185, 129, 0.38);
+            border-color: rgba(16, 185, 129, 0.50);
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.32);
         }
 
         .btn-sim-fall.is-reset:hover {
-            box-shadow: 0 6px 22px rgba(16, 185, 129, 0.55);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.48);
         }
 
         .sim-pulse-dot {
@@ -816,6 +796,20 @@
             0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.75); }
             70% { box-shadow: 0 0 0 6px rgba(255, 255, 255, 0); }
             100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+        }
+
+        .dock-footer-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .stage-hint-text {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
         }
 
         /* Floating card dynamic alert state */
@@ -871,20 +865,12 @@
             overflow: visible;
         }
 
-        /* Viewport Footer Pill */
-        .viewport-footer {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-top: 14px;
-        }
-
         .balance-status-pill {
             background-color: var(--success-green-tint);
             color: var(--success-green-text);
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 700;
-            padding: 6px 18px;
+            padding: 4px 12px;
             border-radius: var(--radius-pill);
             display: inline-flex;
             align-items: center;
@@ -893,16 +879,17 @@
         }
 
         /* ==========================================================================
-           ORBITAL FLOATING CARDS (REVOLVING AROUND THE 3D STAGE)
+           ORBITAL FLOATING CARDS (REVOLVING AROUND THE OPEN 3D SKELETON)
            ========================================================================== */
         .floating-card {
             position: absolute;
             left: 50%;
             top: 50%;
             transform: translate(-50%, -50%);
-            background-color: rgba(255, 255, 255, 0.94);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            pointer-events: auto;
+            background-color: rgba(255, 255, 255, 0.90);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
             border-radius: 16px;
             box-shadow: var(--shadow-floating);
             z-index: 10;
@@ -1416,12 +1403,12 @@
             }
 
             .hero-right {
-                transform: scale(0.84);
-                transform-origin: center center;
+                transform: scale(0.86);
+                transform-origin: center top;
             }
         }
 
-        /* Smaller Laptops & Tablets (768px to 1119px): clean grid below 3D stage */
+        /* Smaller Laptops & Tablets (768px to 1119px): clean grid below open 3D stage */
         @media (max-width: 1119px) and (min-width: 768px) {
             .nav-container, .hero-main, .site-footer {
                 padding-left: 32px;
@@ -1438,7 +1425,7 @@
 
             .hero-grid {
                 grid-template-columns: 1fr;
-                gap: 36px;
+                gap: 24px;
             }
 
             .hero-left {
@@ -1465,27 +1452,28 @@
             }
 
             .hero-right {
-                max-width: 620px;
-                height: auto;
+                max-width: 660px;
                 margin: 0 auto;
-                padding: 0;
+                display: flex;
+                flex-direction: column;
+                gap: 14px;
+            }
+
+            .hero-orbital-stage {
+                height: auto;
                 display: grid;
                 grid-template-columns: repeat(2, 1fr);
                 gap: 14px;
-                align-items: stretch;
+                padding-top: 340px;
             }
 
             .hero-orbit-svg {
                 display: none;
             }
 
-            .main-viewport-card {
-                grid-column: 1 / -1;
-                width: 100%;
-            }
-
-            .viewport-screen {
-                height: 330px;
+            .hero-stage-dock {
+                max-width: 100%;
+                margin-top: 0;
             }
 
             .floating-card {
@@ -1570,52 +1558,38 @@
                 padding-top: 18px;
             }
 
-            /* Stack Right Column Cards in Clean Vertical List (No Overlap on Mobile) */
+            /* Stack Right Column Cards Below Open 3D Stage on Mobile */
             .hero-right {
                 padding: 0;
                 margin: 0;
                 width: 100%;
                 max-width: 100%;
-                height: auto;
-                box-sizing: border-box;
                 display: flex;
                 flex-direction: column;
+                gap: 12px;
+            }
+
+            .hero-orbital-stage {
+                height: auto;
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+                padding-top: 260px;
+                order: 2;
             }
 
             .hero-orbit-svg {
                 display: none;
             }
 
-            /* Main Card comes first */
-            .main-viewport-card {
+            .hero-stage-dock {
                 order: 1;
-                margin-bottom: 14px;
-                padding: 16px 14px;
-                width: 100%;
                 max-width: 100%;
-                box-sizing: border-box;
-                overflow: hidden;
+                margin-top: 0;
+                padding: 12px;
             }
 
-            .main-card-title {
-                font-size: 14px;
-            }
-
-            .badge-threejs {
-                font-size: 11px;
-                padding: 3px 8px;
-            }
-
-            .viewport-screen {
-                height: 270px;
-                max-width: 100%;
-            }
-
-            .viewport-telemetry-chip {
-                display: none;
-            }
-
-            .viewport-hint-pill {
+            .dock-telemetry-inline, .stage-hint-text {
                 display: none;
             }
 
@@ -1625,7 +1599,7 @@
                 left: auto !important;
                 top: auto !important;
                 width: 100% !important;
-                margin-bottom: 12px;
+                margin-bottom: 0;
                 animation: none !important;
                 transform: none !important;
             }
@@ -1732,8 +1706,11 @@
 
     <!-- Main Content Area -->
     <main class="hero-main" id="main-content" role="main">
-        <!-- Hero Section -->
-        <section class="hero-section" aria-labelledby="hero-title">
+        <!-- Hero Section (Full-Width Open 3D Spatial Canvas) -->
+        <section class="hero-section" id="hero-section" aria-labelledby="hero-title">
+            <!-- Unboxed Full-Hero Three.js WebGL Stage -->
+            <div class="hero-full-canvas" id="hero-3d-host" title="Drag anywhere to orbit 3D skeleton · Use +/- to zoom · Double-click to reset view"></div>
+
             <div class="hero-grid">
                 
                 <!-- Left Column: Copy & CTAs -->
@@ -1782,150 +1759,145 @@
                     </div>
                 </div>
 
-                <!-- Right Column: Orbital 3D Stage & Revolving Telemetry Cards -->
-                <div class="hero-right" id="hero-orbital-stage" aria-label="Live Telemetry and Biomechanical Skeleton Preview">
+                <!-- Right Column: Open-Space Orbital 3D Stage & Revolving Telemetry Cards -->
+                <div class="hero-right" aria-label="Live Telemetry and Biomechanical Skeleton Preview">
 
-                    <!-- Glowing Superellipse Orbital Track Behind 3D Viewport -->
-                    <svg class="hero-orbit-svg" viewBox="0 0 860 650" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-                        <defs>
-                            <linearGradient id="orbitTrackGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                <stop offset="0%" stop-color="#3F7FE0" stop-opacity="0.38" />
-                                <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.50" />
-                                <stop offset="100%" stop-color="#22B07D" stop-opacity="0.38" />
-                            </linearGradient>
-                        </defs>
-                        <!-- Outer Subtle Halo Track -->
-                        <rect x="66" y="42" width="728" height="566" rx="220" ry="190"
-                              fill="none" stroke="rgba(63, 127, 224, 0.12)" stroke-width="1.2" />
-                        <!-- Primary Dashed Orbital Track -->
-                        <rect class="orbit-track-animated" x="92" y="51" width="676" height="548" rx="205" ry="175"
-                              fill="none" stroke="url(#orbitTrackGrad)" stroke-width="2" stroke-dasharray="8 8" />
-                    </svg>
+                    <div class="hero-orbital-stage" id="hero-orbital-stage">
+                        <!-- Glowing Superellipse Orbital Track Behind Open 3D Skeleton -->
+                        <svg class="hero-orbit-svg" viewBox="0 0 860 540" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="orbitTrackGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#3F7FE0" stop-opacity="0.38" />
+                                    <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.52" />
+                                    <stop offset="100%" stop-color="#22B07D" stop-opacity="0.38" />
+                                </linearGradient>
+                            </defs>
+                            <rect x="74" y="34" width="712" height="472" rx="190" ry="155"
+                                  fill="none" stroke="rgba(63, 127, 224, 0.13)" stroke-width="1.2" />
+                            <rect class="orbit-track-animated" x="98" y="48" width="664" height="444" rx="175" ry="145"
+                                  fill="none" stroke="url(#orbitTrackGrad)" stroke-width="2" stroke-dasharray="8 8" />
+                        </svg>
 
-                    <!-- Floating Card A: Fall Risk / Detection -->
-                    <!-- NOTE: Sample telemetry synced with live 3D simulation -->
-                    <div class="floating-card card-fall-detected" id="hero-card-fall" role="region" aria-label="Sample Alert: Fall Detected">
-                        <div class="card-fall-header">
-                            <div class="icon-chip-red" id="hero-fall-icon" aria-hidden="true">
+                        <!-- Floating Card A: Fall Risk / Detection -->
+                        <div class="floating-card card-fall-detected" id="hero-card-fall" role="region" aria-label="Sample Alert: Fall Detected">
+                            <div class="card-fall-header">
+                                <div class="icon-chip-red" id="hero-fall-icon" aria-hidden="true">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                                        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="fall-title" id="hero-fall-title">Fall risk</div>
+                                    <div class="fall-subtitle" id="hero-fall-subtitle">Person #1 · MONITORING</div>
+                                </div>
+                            </div>
+                            <div class="confidence-row">
+                                <span>Confidence</span>
+                                <span class="confidence-val" id="hero-fall-conf">12%</span>
+                            </div>
+                            <div class="progress-track" aria-hidden="true">
+                                <div class="progress-fill-red" id="hero-fall-bar" style="width: 12%;"></div>
+                            </div>
+                            <div class="sparkline-wrap" aria-hidden="true">
+                                <div class="sparkline-meta">
+                                    <span>FALL PROBABILITY</span>
+                                    <span id="hero-spark-val">0.12</span>
+                                </div>
+                                <svg class="sparkline-svg" id="hero-fall-sparkline" viewBox="0 0 180 30" preserveAspectRatio="none">
+                                    <defs>
+                                        <linearGradient id="sparkGrad" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#E0475B" stop-opacity="0.32" />
+                                            <stop offset="100%" stop-color="#E0475B" stop-opacity="0.02" />
+                                        </linearGradient>
+                                    </defs>
+                                    <line x1="0" y1="21" x2="180" y2="21" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3,3" />
+                                    <polygon id="hero-spark-area" points="0,30 180,30" fill="url(#sparkGrad)" />
+                                    <polyline id="hero-spark-line" points="0,26 180,26" fill="none" stroke="#3F7FE0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                                    <circle id="hero-spark-dot" cx="180" cy="26" r="2.6" fill="#3F7FE0" />
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- Floating Card B: Mobility Score Donut -->
+                        <div class="floating-card card-mobility" id="hero-card-mobility" role="region" aria-label="Sample Metric: Mobility Score 96 Optimal">
+                            <div class="card-mobility-label">MOBILITY</div>
+                            <div class="donut-wrap">
+                                <svg class="donut-svg" width="76" height="76" viewBox="0 0 76 76" aria-hidden="true">
+                                    <circle cx="38" cy="38" r="30" stroke="#E9F8F2" stroke-width="7" fill="none" />
+                                    <circle id="hero-mobility-arc" cx="38" cy="38" r="30" stroke="#22B07D" stroke-width="7" fill="none" 
+                                            stroke-linecap="round" stroke-dasharray="188.5" stroke-dashoffset="7.5"
+                                            style="transition: stroke-dashoffset 0.25s ease, stroke 0.25s ease;" />
+                                </svg>
+                                <span class="donut-number" id="hero-mobility-num">96</span>
+                            </div>
+                            <div class="card-mobility-status" id="hero-mobility-status">Optimal</div>
+                        </div>
+
+                        <!-- Floating Card C: Current Posture -->
+                        <div class="floating-card card-posture" id="hero-card-posture" role="region" aria-label="Sample Metric: Current Posture Standing">
+                            <div class="card-posture-label">CURRENT POSTURE</div>
+                            <div class="card-posture-value" id="hero-posture-value">Standing</div>
+                            <div class="card-posture-angles" id="hero-posture-angles">Torso 0° · Hip / Knee 175° / 175°</div>
+                        </div>
+
+                        <!-- Floating Card D: Email Alert -->
+                        <div class="floating-card card-email" id="hero-card-email" role="region" aria-label="Sample Notification: Email Alert">
+                            <div class="icon-chip-teal" aria-hidden="true">
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-                                    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
                                 </svg>
                             </div>
                             <div>
-                                <div class="fall-title" id="hero-fall-title">Fall risk</div>
-                                <div class="fall-subtitle" id="hero-fall-subtitle">Person #1 · MONITORING</div>
+                                <div class="email-title" id="hero-email-title">Email alerts armed</div>
+                                <div class="email-time" id="hero-email-time">Auto-dispatch on confirmed fall</div>
                             </div>
-                        </div>
-                        <div class="confidence-row">
-                            <span>Confidence</span>
-                            <span class="confidence-val" id="hero-fall-conf">12%</span>
-                        </div>
-                        <div class="progress-track" aria-hidden="true">
-                            <div class="progress-fill-red" id="hero-fall-bar" style="width: 12%;"></div>
-                        </div>
-                        <div class="sparkline-wrap" aria-hidden="true">
-                            <div class="sparkline-meta">
-                                <span>FALL PROBABILITY</span>
-                                <span id="hero-spark-val">0.12</span>
-                            </div>
-                            <svg class="sparkline-svg" id="hero-fall-sparkline" viewBox="0 0 180 30" preserveAspectRatio="none">
-                                <defs>
-                                    <linearGradient id="sparkGrad" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="0%" stop-color="#E0475B" stop-opacity="0.32" />
-                                        <stop offset="100%" stop-color="#E0475B" stop-opacity="0.02" />
-                                    </linearGradient>
-                                </defs>
-                                <line x1="0" y1="21" x2="180" y2="21" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3,3" />
-                                <polygon id="hero-spark-area" points="0,30 180,30" fill="url(#sparkGrad)" />
-                                <polyline id="hero-spark-line" points="0,26 180,26" fill="none" stroke="#3F7FE0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                                <circle id="hero-spark-dot" cx="180" cy="26" r="2.6" fill="#3F7FE0" />
-                            </svg>
                         </div>
                     </div>
 
-                    <!-- Floating Card B: Center-Right (Mobility Score Donut) -->
-                    <div class="floating-card card-mobility" id="hero-card-mobility" role="region" aria-label="Sample Metric: Mobility Score 96 Optimal">
-                        <div class="card-mobility-label">MOBILITY</div>
-                        <div class="donut-wrap">
-                            <svg class="donut-svg" width="76" height="76" viewBox="0 0 76 76" aria-hidden="true">
-                                <!-- Background Track -->
-                                <circle cx="38" cy="38" r="30" stroke="#E9F8F2" stroke-width="7" fill="none" />
-                                <!-- Progress Arc (96% of 2*pi*30 ≈ 188.5 circumference -> offset = 7.5) -->
-                                <circle id="hero-mobility-arc" cx="38" cy="38" r="30" stroke="#22B07D" stroke-width="7" fill="none" 
-                                        stroke-linecap="round" stroke-dasharray="188.5" stroke-dashoffset="7.5"
-                                        style="transition: stroke-dashoffset 0.25s ease, stroke 0.25s ease;" />
-                            </svg>
-                            <span class="donut-number" id="hero-mobility-num">96</span>
-                        </div>
-                        <div class="card-mobility-status" id="hero-mobility-status">Optimal</div>
-                    </div>
-
-                    <!-- Central Main Card: 3D Skeleton Viewport -->
-                    <div class="main-viewport-card" role="region" aria-labelledby="viewport-title">
-                        <div class="main-card-header">
-                            <h2 class="main-card-title" id="viewport-title">Interactive 3D Skeleton Viewport</h2>
-                            <span class="badge-threejs" id="hero-threejs-badge" aria-label="Rendering Engine">Three.js (60 FPS)</span>
-                        </div>
-
-                        <!-- Live Interactive Three.js 3D WebGL Stage -->
-                        <div class="viewport-screen" id="hero-viewport-screen" aria-label="Interactive Three.js 3D Biomechanical Skeleton with Orbit Controls">
-                            <div class="viewport-hud-top">
-                                <div class="viewport-telemetry-chip" id="hero-3d-telemetry">
-                                    <div>TORSO: <strong id="hud-torso-deg">0.0°</strong> · COM Y: <strong id="hud-com-y">0.94m</strong></div>
-                                    <div>STATUS: <strong id="hud-state-label">STANDING</strong></div>
-                                </div>
-                                <div class="viewport-presets" role="group" aria-label="3D Camera View Presets">
-                                    <button type="button" class="preset-pill" data-preset="front" onclick="setHeroCameraPreset('front')">Front</button>
-                                    <button type="button" class="preset-pill" data-preset="side" onclick="setHeroCameraPreset('side')">Side</button>
-                                    <button type="button" class="preset-pill" data-preset="top" onclick="setHeroCameraPreset('top')">Top</button>
-                                    <button type="button" class="preset-pill active" data-preset="iso" onclick="setHeroCameraPreset('iso')">Iso</button>
-                                </div>
+                    <!-- Sleek Floating Glass Control Dock Below Open 3D Stage -->
+                    <div class="hero-stage-dock" id="hero-viewport-screen" role="region" aria-labelledby="viewport-title">
+                        <div class="dock-top-row">
+                            <div class="dock-title-group">
+                                <h2 class="main-card-title" id="viewport-title">Interactive 3D Skeleton Viewport</h2>
+                                <span class="badge-threejs" id="hero-threejs-badge" aria-label="Rendering Engine">Three.js (60 FPS)</span>
                             </div>
-
-                            <div class="viewport-canvas-host" id="hero-3d-host" data-lenis-prevent title="Drag to orbit · Scroll to zoom · Double-click to reset view"></div>
-
-                            <div class="viewport-hud-bottom">
-                                <span class="viewport-hint-pill">Drag to orbit · Scroll to zoom</span>
-                                <div class="viewport-hud-bottom-actions">
-                                    <button type="button" class="btn-auto-demo active" id="btn-auto-demo" onclick="toggleHeroAutoDemo()" title="Toggle automatic fall demonstration loop">
-                                        <span class="auto-demo-dot" aria-hidden="true"></span>
-                                        <span id="btn-auto-demo-text">Auto Demo</span>
-                                    </button>
-                                    <button type="button" class="btn-sim-fall" id="btn-sim-fall" onclick="toggleHeroFallSimulation()">
-                                        <span class="sim-pulse-dot" aria-hidden="true"></span>
-                                        <span id="btn-sim-fall-text">Simulate Fall</span>
-                                    </button>
-                                </div>
+                            <div class="dock-telemetry-inline" id="hero-3d-telemetry">
+                                <span>TORSO <strong id="hud-torso-deg">0.0°</strong></span>
+                                <span>COM <strong id="hud-com-y">0.94m</strong></span>
+                                <strong id="hud-state-label">STANDING</strong>
                             </div>
                         </div>
 
-                        <!-- Viewport Status Footer -->
-                        <div class="viewport-footer">
+                        <div class="dock-controls-row">
+                            <div class="viewport-presets" role="group" aria-label="3D Camera View Presets">
+                                <button type="button" class="preset-pill" data-preset="front" onclick="setHeroCameraPreset('front')">Front</button>
+                                <button type="button" class="preset-pill" data-preset="side" onclick="setHeroCameraPreset('side')">Side</button>
+                                <button type="button" class="preset-pill" data-preset="top" onclick="setHeroCameraPreset('top')">Top</button>
+                                <button type="button" class="preset-pill active" data-preset="iso" onclick="setHeroCameraPreset('iso')">Iso</button>
+                                <span class="preset-divider" aria-hidden="true"></span>
+                                <button type="button" class="preset-pill" onclick="zoomHeroCamera(-0.45)" title="Zoom in">+</button>
+                                <button type="button" class="preset-pill" onclick="zoomHeroCamera(0.45)" title="Zoom out">-</button>
+                            </div>
+
+                            <div class="viewport-hud-bottom-actions">
+                                <button type="button" class="btn-auto-demo active" id="btn-auto-demo" onclick="toggleHeroAutoDemo()" title="Toggle automatic fall demonstration loop">
+                                    <span class="auto-demo-dot" aria-hidden="true"></span>
+                                    <span id="btn-auto-demo-text">Auto Demo</span>
+                                </button>
+                                <button type="button" class="btn-sim-fall" id="btn-sim-fall" onclick="toggleHeroFallSimulation()">
+                                    <span class="sim-pulse-dot" aria-hidden="true"></span>
+                                    <span id="btn-sim-fall-text">Simulate Fall</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="dock-footer-row">
+                            <span class="stage-hint-text">Drag anywhere in the hero background to orbit 360°</span>
                             <div class="balance-status-pill" id="balance-status-pill">
                                 Balance: STABLE | Margin: +8cm
                             </div>
-                        </div>
-                    </div>
-
-                    <!-- Floating Card C: Lower-Left (Current Posture) -->
-                    <div class="floating-card card-posture" id="hero-card-posture" role="region" aria-label="Sample Metric: Current Posture Standing">
-                        <div class="card-posture-label">CURRENT POSTURE</div>
-                        <div class="card-posture-value" id="hero-posture-value">Standing</div>
-                        <div class="card-posture-angles" id="hero-posture-angles">Torso 0° · Hip / Knee 175° / 175°</div>
-                    </div>
-
-                    <!-- Floating Card D: Bottom-Right (Email Alert Sent) -->
-                    <div class="floating-card card-email" id="hero-card-email" role="region" aria-label="Sample Notification: Email Alert">
-                        <div class="icon-chip-teal" aria-hidden="true">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <line x1="22" y1="2" x2="11" y2="13"></line>
-                                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-                            </svg>
-                        </div>
-                        <div>
-                            <div class="email-title" id="hero-email-title">Email alerts armed</div>
-                            <div class="email-time" id="hero-email-time">Auto-dispatch on confirmed fall</div>
                         </div>
                     </div>
 
@@ -2203,12 +2175,10 @@
         (function initHero3DStage() {
             const host = document.getElementById('hero-3d-host');
             const screenEl = document.getElementById('hero-viewport-screen');
+            const stageEl = document.getElementById('hero-orbital-stage');
             if (!host || !screenEl) return;
 
-            const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
             if (typeof THREE === 'undefined' || typeof THREE.OrbitControls === 'undefined') {
-                host.innerHTML = '<div style="color:#94A3B8;font-size:13px;text-align:center;padding:24px;">3D WebGL preview requires Three.js CDN access.</div>';
                 return;
             }
 
@@ -2216,39 +2186,64 @@
             try {
                 renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
             } catch (err) {
-                host.innerHTML = '<div style="color:#94A3B8;font-size:13px;text-align:center;padding:24px;">WebGL context unavailable in this browser.</div>';
                 return;
             }
 
-            const width = host.clientWidth || 500;
-            const height = host.clientHeight || 356;
+            const width = host.clientWidth || window.innerWidth;
+            const height = host.clientHeight || 640;
             renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
             renderer.setSize(width, height);
             renderer.setClearColor(0x000000, 0);
             host.appendChild(renderer.domElement);
 
             const scene = new THREE.Scene();
-            const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 50);
+            scene.fog = new THREE.Fog(0xeef2f9, 5.2, 13.5);
+
+            const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 60);
 
             const PRESETS = {
-                front: { pos: new THREE.Vector3(0.0, 1.18, 2.85), target: new THREE.Vector3(0.0, 0.88, 0.0) },
-                side:  { pos: new THREE.Vector3(2.85, 1.14, 0.05), target: new THREE.Vector3(0.0, 0.85, 0.0) },
-                top:   { pos: new THREE.Vector3(0.0, 3.35, 0.35), target: new THREE.Vector3(0.0, 0.45, 0.15) },
-                iso:   { pos: new THREE.Vector3(1.85, 1.52, 2.25), target: new THREE.Vector3(0.0, 0.82, 0.10) },
+                front: { pos: new THREE.Vector3(0.0, 1.18, 3.10), target: new THREE.Vector3(0.0, 0.85, 0.0) },
+                side:  { pos: new THREE.Vector3(3.10, 1.14, 0.05), target: new THREE.Vector3(0.0, 0.84, 0.0) },
+                top:   { pos: new THREE.Vector3(0.0, 3.55, 0.35), target: new THREE.Vector3(0.0, 0.45, 0.15) },
+                iso:   { pos: new THREE.Vector3(1.95, 1.56, 2.45), target: new THREE.Vector3(0.0, 0.80, 0.08) },
             };
 
             camera.position.copy(PRESETS.iso.pos);
+
+            function updateCameraFraming() {
+                const w = host.clientWidth || window.innerWidth;
+                const h = host.clientHeight || 640;
+                camera.aspect = w / h;
+                if (stageEl) {
+                    const hostRect = host.getBoundingClientRect();
+                    const stageRect = stageEl.getBoundingClientRect();
+                    const targetCenterX = stageRect.left + stageRect.width * 0.5;
+                    const targetCenterY = window.innerWidth >= 1120
+                        ? (stageRect.top + stageRect.height * 0.52)
+                        : (stageRect.top + 135);
+                    const dx = targetCenterX - (hostRect.left + w * 0.5);
+                    const dy = targetCenterY - (hostRect.top + h * 0.5);
+                    camera.setViewOffset(w, h, -dx, -dy, w, h);
+                } else {
+                    camera.clearViewOffset();
+                }
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+            }
+
+            updateCameraFraming();
 
             const controls = new THREE.OrbitControls(camera, renderer.domElement);
             controls.target.copy(PRESETS.iso.target);
             controls.enableDamping = true;
             controls.dampingFactor = 0.07;
             controls.enablePan = false;
-            controls.minDistance = 1.5;
-            controls.maxDistance = 5.4;
+            controls.enableZoom = false; // Preserve smooth Lenis page scroll; +/- buttons control zoom
+            controls.minDistance = 1.6;
+            controls.maxDistance = 5.6;
             controls.maxPolarAngle = Math.PI * 0.485;
             controls.autoRotate = true;
-            controls.autoRotateSpeed = 0.95;
+            controls.autoRotateSpeed = 0.85;
 
             let cameraAnim = null;
             let userInteracted = false;
@@ -2264,39 +2259,48 @@
                 window.setHeroCameraPreset('iso');
             });
 
-            // Lighting setup
-            const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.85);
+            // Lighting setup tuned for open light-slate hero background
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.92);
             scene.add(ambientLight);
 
-            const keyLight = new THREE.DirectionalLight(0xffffff, 1.1);
-            keyLight.position.set(2.5, 4.5, 3.2);
+            const keyLight = new THREE.DirectionalLight(0xffffff, 1.05);
+            keyLight.position.set(2.8, 5.0, 3.6);
             scene.add(keyLight);
 
-            const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.9);
-            rimLight.position.set(-3.0, 2.2, -2.5);
+            const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.85);
+            rimLight.position.set(-3.2, 2.4, -2.5);
             scene.add(rimLight);
 
-            const alertPointLight = new THREE.PointLight(0xef4444, 0.0, 5.0);
+            const alertPointLight = new THREE.PointLight(0xef4444, 0.0, 5.5);
             alertPointLight.position.set(0.2, 1.2, 0.8);
             scene.add(alertPointLight);
 
-            // Floor Metric Grid & Holographic Radar Rings
+            // Expansive Floor Metric Grid & Holographic Radar Rings Across Full Hero
             const floorGroup = new THREE.Group();
             scene.add(floorGroup);
 
-            const gridHelper = new THREE.GridHelper(3.4, 14, 0x2563eb, 0x162852);
+            const gridHelper = new THREE.GridHelper(18, 46, 0x6b93dc, 0xc7d7f3);
             gridHelper.position.y = 0.002;
             gridHelper.material.opacity = 0.55;
             gridHelper.material.transparent = true;
             floorGroup.add(gridHelper);
 
-            [0.52, 1.0, 1.48].forEach((radius, idx) => {
+            // Soft grounded shadow under skeleton
+            const shadowDisc = new THREE.Mesh(
+                new THREE.CircleGeometry(0.48, 36),
+                new THREE.MeshBasicMaterial({ color: 0x1e3a8a, transparent: true, opacity: 0.10 })
+            );
+            shadowDisc.rotation.x = -Math.PI / 2;
+            shadowDisc.position.y = 0.003;
+            floorGroup.add(shadowDisc);
+
+            [0.52, 1.0, 1.52].forEach((radius, idx) => {
                 const ringGeo = new THREE.RingGeometry(radius - 0.008, radius + 0.008, 64);
                 const ringMat = new THREE.MeshBasicMaterial({
-                    color: idx === 0 ? 0x38bdf8 : 0x1d4ed8,
+                    color: idx === 0 ? 0x0ea5e9 : 0x3f7fe0,
                     side: THREE.DoubleSide,
                     transparent: true,
-                    opacity: idx === 0 ? 0.45 : 0.28,
+                    opacity: idx === 0 ? 0.55 : 0.34,
                 });
                 const ring = new THREE.Mesh(ringGeo, ringMat);
                 ring.rotation.x = -Math.PI / 2;
@@ -2307,10 +2311,10 @@
             // Expanding Radar Pulse Ring
             const pulseRingGeo = new THREE.RingGeometry(0.96, 1.0, 64);
             const pulseRingMat = new THREE.MeshBasicMaterial({
-                color: 0x38bdf8,
+                color: 0x0ea5e9,
                 side: THREE.DoubleSide,
                 transparent: true,
-                opacity: 0.45,
+                opacity: 0.50,
             });
             const pulseRing = new THREE.Mesh(pulseRingGeo, pulseRingMat);
             pulseRing.rotation.x = -Math.PI / 2;
@@ -2318,24 +2322,43 @@
             floorGroup.add(pulseRing);
 
             // Base-of-Support (BoS) Footprint Ring
-            const bosGeo = new THREE.RingGeometry(0.24, 0.268, 48);
+            const bosGeo = new THREE.RingGeometry(0.24, 0.27, 48);
             const bosMat = new THREE.MeshBasicMaterial({
-                color: 0xf5a623,
+                color: 0xf59e0b,
                 side: THREE.DoubleSide,
                 transparent: true,
-                opacity: 0.85,
+                opacity: 0.90,
             });
             const bosRing = new THREE.Mesh(bosGeo, bosMat);
             bosRing.rotation.x = -Math.PI / 2;
             bosRing.position.y = 0.007;
             floorGroup.add(bosRing);
 
-            // RGB Orientation Axis Triad (bottom-left corner of floor)
+            // Ambient 3D Spatial Particles Spread Across Entire Hero
+            const PARTICLE_COUNT = 85;
+            const particlePositions = new Float32Array(PARTICLE_COUNT * 3);
+            for (let i = 0; i < PARTICLE_COUNT; i++) {
+                particlePositions[i * 3] = (Math.random() - 0.5) * 12.5;
+                particlePositions[i * 3 + 1] = 0.18 + Math.random() * 2.9;
+                particlePositions[i * 3 + 2] = (Math.random() - 0.5) * 7.5;
+            }
+            const particleGeo = new THREE.BufferGeometry();
+            particleGeo.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+            const particleMat = new THREE.PointsMaterial({
+                color: 0x3f7fe0,
+                size: 0.045,
+                transparent: true,
+                opacity: 0.42,
+            });
+            const particleField = new THREE.Points(particleGeo, particleMat);
+            scene.add(particleField);
+
+            // RGB Orientation Axis Triad
             const axesOrigin = new THREE.Vector3(-1.35, 0.02, 1.25);
             [
-                { dir: new THREE.Vector3(0.26, 0, 0), color: 0xf43f5e },
-                { dir: new THREE.Vector3(0, 0.26, 0), color: 0x10b981 },
-                { dir: new THREE.Vector3(0, 0, 0.26), color: 0x38bdf8 },
+                { dir: new THREE.Vector3(0.26, 0, 0), color: 0xe11d48 },
+                { dir: new THREE.Vector3(0, 0.26, 0), color: 0x059669 },
+                { dir: new THREE.Vector3(0, 0, 0.26), color: 0x2563eb },
             ].forEach(({ dir, color }) => {
                 const geo = new THREE.BufferGeometry().setFromPoints([
                     axesOrigin,
@@ -2371,32 +2394,32 @@
                 { a: 'rAnkle', b: 'rFoot', r: 0.026 },
             ];
 
-            // Materials (interpolated between Normal Cyan, Warning Amber, and Fall Crimson)
+            // Materials tuned for crisp contrast against light hero background
             const limbMat = new THREE.MeshStandardMaterial({
-                color: 0x38bdf8,
-                emissive: 0x0369a1,
-                emissiveIntensity: 0.55,
-                roughness: 0.32,
-                metalness: 0.25,
+                color: 0x2563eb,
+                emissive: 0x0284c7,
+                emissiveIntensity: 0.25,
+                roughness: 0.30,
+                metalness: 0.22,
             });
 
             const jointMat = new THREE.MeshStandardMaterial({
-                color: 0xbae6fd,
-                emissive: 0x22d3ee,
-                emissiveIntensity: 0.85,
+                color: 0xe0f2fe,
+                emissive: 0x0ea5e9,
+                emissiveIntensity: 0.45,
                 roughness: 0.2,
-                metalness: 0.3,
-            });
-
-            const headMat = new THREE.MeshStandardMaterial({
-                color: 0x38bdf8,
-                emissive: 0x0284c7,
-                emissiveIntensity: 0.5,
-                roughness: 0.28,
                 metalness: 0.25,
             });
 
-            const visorMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe });
+            const headMat = new THREE.MeshStandardMaterial({
+                color: 0x2563eb,
+                emissive: 0x0284c7,
+                emissiveIntensity: 0.22,
+                roughness: 0.28,
+                metalness: 0.22,
+            });
+
+            const visorMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
 
             // Head group (sphere + forward visor)
             const headGroup = new THREE.Group();
@@ -2566,17 +2589,17 @@
             const tmpDir = new THREE.Vector3();
             const tmpMid = new THREE.Vector3();
 
-            // Color palettes
-            const COL_CYAN = new THREE.Color(0x38bdf8);
-            const COL_CYAN_EMISSIVE = new THREE.Color(0x0369a1);
-            const COL_JOINT_CYAN = new THREE.Color(0xbae6fd);
-            const COL_JOINT_EM_CYAN = new THREE.Color(0x22d3ee);
+            // Color palettes (high-contrast sapphire -> crimson on light spatial stage)
+            const COL_CYAN = new THREE.Color(0x2563eb);
+            const COL_CYAN_EMISSIVE = new THREE.Color(0x0284c7);
+            const COL_JOINT_CYAN = new THREE.Color(0xe0f2fe);
+            const COL_JOINT_EM_CYAN = new THREE.Color(0x0ea5e9);
             const COL_AMBER = new THREE.Color(0xf59e0b);
-            const COL_RED = new THREE.Color(0xef4444);
-            const COL_RED_EMISSIVE = new THREE.Color(0x991b1b);
-            const COL_JOINT_RED = new THREE.Color(0xfecaca);
+            const COL_RED = new THREE.Color(0xdc2626);
+            const COL_RED_EMISSIVE = new THREE.Color(0xef4444);
+            const COL_JOINT_RED = new THREE.Color(0xfee2e2);
             const COL_JOINT_EM_RED = new THREE.Color(0xf43f5e);
-            const COL_GREEN = new THREE.Color(0x10b981);
+            const COL_GREEN = new THREE.Color(0x059669);
 
             // Simulation & Auto Demo state
             let targetFall = 0; // 0 = Standing, 1 = Fallen
@@ -2679,7 +2702,7 @@
 
                 if (hudStateEl) {
                     hudStateEl.textContent = isFallen ? 'FALL CONFIRMED' : (isFalling ? 'DESCENDING' : 'STANDING');
-                    hudStateEl.style.color = isFallen ? '#FDA4AF' : (isFalling ? '#FCD34D' : '#6EE7B7');
+                    hudStateEl.style.color = isFallen ? '#DC2626' : (isFalling ? '#D97706' : '#059669');
                 }
 
                 screenEl.classList.toggle('is-fall-alert', isFallen);
@@ -2740,7 +2763,7 @@
                 }
 
                 // GSAP alert pulse on fall confirmation transition
-                if (isFallen && !prevFallenAlert && typeof gsap !== 'undefined' && !reducedMotion) {
+                if (isFallen && !prevFallenAlert && typeof gsap !== 'undefined') {
                     if (fallCardEl) {
                         gsap.fromTo(fallCardEl, { scale: 1 }, { scale: 1.05, duration: 0.2, yoyo: true, repeat: 1, ease: 'power2.out' });
                     }
@@ -2750,6 +2773,14 @@
                 }
                 prevFallenAlert = isFallen;
             }
+
+            window.zoomHeroCamera = function zoomHeroCamera(deltaDist) {
+                const offset = camera.position.clone().sub(controls.target);
+                const curLen = offset.length();
+                const nextLen = Math.max(controls.minDistance, Math.min(controls.maxDistance, curLen + deltaDist));
+                offset.setLength(nextLen);
+                camera.position.copy(controls.target).add(offset);
+            };
 
             window.setHeroCameraPreset = function setHeroCameraPreset(presetName) {
                 const preset = PRESETS[presetName];
@@ -2790,21 +2821,10 @@
                 syncSimButtons();
             };
 
-            // Resize handling
-            function handleResize() {
-                const w = host.clientWidth;
-                const h = host.clientHeight;
-                if (!w || !h) return;
-                camera.aspect = w / h;
-                camera.updateProjectionMatrix();
-                renderer.setSize(w, h);
-            }
-
             if (typeof ResizeObserver !== 'undefined') {
-                new ResizeObserver(handleResize).observe(host);
-            } else {
-                window.addEventListener('resize', handleResize);
+                new ResizeObserver(updateCameraFraming).observe(host);
             }
+            window.addEventListener('resize', updateCameraFraming);
 
             // Main render loop
             let lastTime = performance.now();
@@ -2913,6 +2933,9 @@
                 bosMat.color.lerpColors(COL_AMBER, COL_RED, alertT);
                 alertPointLight.intensity = alertT * 1.4;
 
+                // Gentle ambient spatial particle drift
+                particleField.rotation.y = timeSec * 0.025;
+
                 // Expanding floor radar pulse
                 radarScale += dt * (0.45 + alertT * 0.65);
                 if (radarScale > 1.45) radarScale = 0.15;
@@ -2960,9 +2983,9 @@
 
             let orbitAngle = 0;
             let orbitPaused = false;
-            const ORBIT_RX = 338;
-            const ORBIT_RY = 274;
-            const SUPERELLIPSE_P = 2 / 4.2;
+            const ORBIT_RX = 324;
+            const ORBIT_RY = 208;
+            const SUPERELLIPSE_P = 2 / 4.0;
 
             function positionOrbitalCards(angleOffset) {
                 const isDesktopOrbit = window.innerWidth >= 1120;
@@ -3053,8 +3076,8 @@
               .from('.hero-desc', { y: 20, opacity: 0, duration: 0.55, clearProps: 'transform,opacity' }, '-=0.35')
               .from('.hero-cta-group .btn', { y: 16, opacity: 0, duration: 0.45, stagger: 0.1, clearProps: 'transform,opacity' }, '-=0.3')
               .from('.hero-notes-row .hero-note-item', { y: 14, opacity: 0, duration: 0.4, stagger: 0.08, clearProps: 'transform,opacity' }, '-=0.25')
-              .from('.main-viewport-card', { scale: 0.96, y: 20, opacity: 0, duration: 0.7, clearProps: 'transform,opacity' }, 0.22)
-              .from('.hero-right .floating-card', {
+              .from('.hero-stage-dock', { y: 18, opacity: 0, duration: 0.6, clearProps: 'transform,opacity' }, 0.25)
+              .from('.hero-orbital-stage .floating-card', {
                   scale: 0.85,
                   opacity: 0,
                   duration: 0.55,
