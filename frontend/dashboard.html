@@ -3,7 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#070B14">
     <title>AegisMotion — AI FALL DETECTION & BIOMECHANICAL MONITOR</title>
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('aegis_theme');
+                var theme = (saved === 'light' || saved === 'dark') ? saved : 'dark';
+                document.documentElement.setAttribute('data-theme', theme);
+                var meta = document.querySelector('meta[name="theme-color"]');
+                if (meta) meta.setAttribute('content', theme === 'dark' ? '#070B14' : '#3F7FE0');
+            } catch (e) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        })();
+    </script>
     <!-- Hide protected UI until the Supabase session check passes (see initSupabaseClient) -->
     <style>html.auth-pending body { visibility: hidden; }</style>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2435,6 +2449,331 @@
             .sidebar-nav-btn, .sidebar-nav-item { width: auto; }
             .top-bar, .screens-container { padding: 16px; }
         }
+
+        /* ── Theme Toggle Pill ── */
+        .theme-toggle-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-pill);
+            padding: 6px 13px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            cursor: pointer;
+            font-family: inherit;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+            transition: transform 0.18s ease, border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+        }
+        .theme-toggle-pill:hover {
+            transform: translateY(-1px);
+            border-color: var(--accent-blue);
+        }
+        .theme-icon-sun { display: none; align-items: center; }
+        .theme-icon-moon { display: inline-flex; align-items: center; }
+        html[data-theme="dark"] .theme-icon-sun { display: inline-flex; }
+        html[data-theme="dark"] .theme-icon-moon { display: none; }
+
+        /* Semantic helper classes replacing inline light-only styles */
+        .btn-cam-off { color: #EF4444; border-color: #FCA5A5; background: #FFF1F2; }
+        .support-gmail-chip {
+            display: inline-flex; align-items: center; gap: 6px;
+            font-size: 0.80rem; font-weight: 700; color: var(--accent-blue);
+            text-decoration: none; background: #F0F7FF; padding: 4px 10px;
+            border-radius: 6px; border: 1px solid #BFDBFE;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+        .support-general-banner {
+            margin-top: 20px; background: #FFFFFF; border: 1px solid #E2E8F0;
+            border-radius: 14px; padding: 18px 24px;
+            display: flex; align-items: center; justify-content: space-between;
+            flex-wrap: wrap; gap: 16px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+        .support-general-icon {
+            width: 44px; height: 44px; border-radius: 10px;
+            background: #EFF6FF; color: var(--accent-blue);
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .sys-req-box {
+            background: #F8FAFC; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color);
+        }
+        .incident-td-strong { font-weight: 600; color: var(--text-primary); }
+        .incident-td-sub { font-weight: 600; color: var(--text-secondary); }
+        .incident-td-muted { color: var(--text-muted); }
+
+        /* =====================================================================
+           DARK AI SAFETY COMMAND CENTER THEME (DASHBOARD-WIDE)
+           ===================================================================== */
+        html[data-theme="dark"] {
+            color-scheme: dark;
+            --bg-app: #070B14;
+            --bg-surface: #0F172A;
+            --bg-subtle: #111C33;
+            --sidebar-bg: #0B1222;
+            --text-primary: #F8FAFC;
+            --text-secondary: #CBD5E1;
+            --text-muted: #94A3B8;
+            --text-light: #64748B;
+            --text-dark: #F8FAFC;
+            --border-color: rgba(148, 163, 184, 0.16);
+            --border-subtle: rgba(148, 163, 184, 0.10);
+            --accent-blue: #38BDF8;
+            --accent-blue-hover: #0EA5E9;
+            --accent-blue-subtle: rgba(56, 189, 248, 0.15);
+            --status-success: #10B981;
+            --status-success-bg: rgba(16, 185, 129, 0.16);
+            --status-warning: #F59E0B;
+            --status-warning-bg: rgba(245, 158, 11, 0.16);
+            --status-danger: #F43F5E;
+            --status-danger-bg: rgba(244, 63, 94, 0.16);
+            --shadow-card: 0 12px 32px rgba(2, 6, 23, 0.50);
+            --shadow-float: 0 18px 44px rgba(2, 6, 23, 0.65);
+        }
+
+        html[data-theme="dark"] body,
+        html[data-theme="dark"] .app-layout,
+        html[data-theme="dark"] .main-content {
+            background-color: #070B14;
+            background-image:
+                radial-gradient(circle at 22% 8%, rgba(56, 189, 248, 0.08), transparent 42%),
+                radial-gradient(circle at 86% 75%, rgba(16, 185, 129, 0.06), transparent 42%);
+        }
+
+        html[data-theme="dark"] .sidebar {
+            background: #0B1222;
+            border-right-color: rgba(148, 163, 184, 0.14);
+        }
+
+        html[data-theme="dark"] .user-profile-widget,
+        html[data-theme="dark"] .chip,
+        html[data-theme="dark"] .metric-card,
+        html[data-theme="dark"] .dashboard-card,
+        html[data-theme="dark"] .adl-duration-tile,
+        html[data-theme="dark"] .adl-stat-card,
+        html[data-theme="dark"] .admin-ticket,
+        html[data-theme="dark"] .admin-stat-box,
+        html[data-theme="dark"] .fg-dialog,
+        html[data-theme="dark"] .support-card,
+        html[data-theme="dark"] .support-quick-card,
+        html[data-theme="dark"] .support-team-card,
+        html[data-theme="dark"] .tutorial-card,
+        html[data-theme="dark"] .faq-item,
+        html[data-theme="dark"] .trouble-card,
+        html[data-theme="dark"] .system-status-card,
+        html[data-theme="dark"] .diag-card,
+        html[data-theme="dark"] .guide-card,
+        html[data-theme="dark"] .contact-form-card,
+        html[data-theme="dark"] .support-general-banner,
+        html[data-theme="dark"] .alert-rule-card,
+        html[data-theme="dark"] .emergency-modal-card {
+            background: #0F172A;
+            border-color: rgba(148, 163, 184, 0.16);
+            color: var(--text-primary);
+        }
+
+        html[data-theme="dark"] .card-header,
+        html[data-theme="dark"] .trouble-header,
+        html[data-theme="dark"] table.incident-table th {
+            background: #111C33;
+            border-color: rgba(148, 163, 184, 0.14);
+            color: #CBD5E1;
+        }
+
+        html[data-theme="dark"] table.incident-table td,
+        html[data-theme="dark"] .setting-item {
+            border-color: rgba(148, 163, 184, 0.12);
+        }
+
+        html[data-theme="dark"] table.incident-table tbody tr:hover {
+            background: rgba(56, 189, 248, 0.06);
+        }
+
+        html[data-theme="dark"] .btn-secondary,
+        html[data-theme="dark"] .btn-control,
+        html[data-theme="dark"] .btn-admin,
+        html[data-theme="dark"] .admin-tab,
+        html[data-theme="dark"] .support-tab-btn,
+        html[data-theme="dark"] .faq-cat-btn,
+        html[data-theme="dark"] .fg-dialog-buttons .cancel,
+        html[data-theme="dark"] .preset-btn,
+        html[data-theme="dark"] .toggle-chip {
+            background: #16223A;
+            border-color: rgba(148, 163, 184, 0.22);
+            color: #E2E8F0;
+        }
+
+        html[data-theme="dark"] .btn-secondary:hover,
+        html[data-theme="dark"] .btn-control:hover,
+        html[data-theme="dark"] .btn-admin:hover:not(:disabled),
+        html[data-theme="dark"] .admin-tab:hover,
+        html[data-theme="dark"] .support-tab-btn:hover,
+        html[data-theme="dark"] .preset-btn:hover {
+            background: #1E2E4E;
+            border-color: rgba(56, 189, 248, 0.45);
+            color: #FFFFFF;
+        }
+
+        html[data-theme="dark"] .btn-primary {
+            background: linear-gradient(135deg, #0EA5E9 0%, #3F7FE0 100%);
+            color: #FFFFFF;
+            border-color: transparent;
+        }
+
+        html[data-theme="dark"] .btn-cam-off {
+            background: rgba(244, 63, 94, 0.16);
+            border-color: rgba(244, 63, 94, 0.45);
+            color: #FDA4AF;
+        }
+
+        html[data-theme="dark"] .admin-tab.active,
+        html[data-theme="dark"] .support-tab-btn.active,
+        html[data-theme="dark"] .faq-cat-btn.active,
+        html[data-theme="dark"] .preset-btn.active,
+        html[data-theme="dark"] .toggle-chip.active {
+            background: rgba(56, 189, 248, 0.20);
+            border-color: #38BDF8;
+            color: #7DD3FC;
+        }
+
+        html[data-theme="dark"] .support-tab-nav {
+            background: #0B1222;
+            border-color: rgba(148, 163, 184, 0.16);
+        }
+
+        html[data-theme="dark"] .video-controls-bar,
+        html[data-theme="dark"] .webcam-controls-bar,
+        html[data-theme="dark"] .viewport-toolbar,
+        html[data-theme="dark"] .sys-req-box,
+        html[data-theme="dark"] .faq-answer-panel,
+        html[data-theme="dark"] .report-preview-box {
+            background: #111C33;
+            border-color: rgba(148, 163, 184, 0.16);
+            color: #CBD5E1;
+        }
+
+        html[data-theme="dark"] .faq-question-btn {
+            color: #F8FAFC;
+        }
+
+        html[data-theme="dark"] .faq-answer-panel code {
+            background: rgba(56, 189, 248, 0.14);
+            color: #7DD3FC;
+        }
+
+        html[data-theme="dark"] .upload-dropzone {
+            background: rgba(14, 165, 233, 0.08);
+            border-color: rgba(56, 189, 248, 0.35);
+            color: #CBD5E1;
+        }
+
+        html[data-theme="dark"] .upload-dropzone:hover,
+        html[data-theme="dark"] .upload-dropzone.dragover {
+            background: rgba(14, 165, 233, 0.16);
+            border-color: #38BDF8;
+        }
+
+        html[data-theme="dark"] #viewport-3d {
+            background: #091022;
+        }
+
+        html[data-theme="dark"] .progress-track,
+        html[data-theme="dark"] .adl-bar-track,
+        html[data-theme="dark"] .countdown-bar-wrapper {
+            background: rgba(148, 163, 184, 0.16);
+        }
+
+        html[data-theme="dark"] .chip-blue   { background: rgba(56, 189, 248, 0.16); color: #7DD3FC; }
+        html[data-theme="dark"] .chip-green  { background: rgba(16, 185, 129, 0.16); color: #6EE7B7; }
+        html[data-theme="dark"] .chip-orange { background: rgba(251, 146, 60, 0.16); color: #FDBA74; }
+        html[data-theme="dark"] .chip-purple { background: rgba(167, 139, 250, 0.16); color: #C4B5FD; }
+        html[data-theme="dark"] .chip-teal   { background: rgba(45, 212, 191, 0.16); color: #5EEAD4; }
+        html[data-theme="dark"] .chip-pink   { background: rgba(244, 63, 94, 0.16); color: #FDA4AF; }
+        html[data-theme="dark"] .chip-tech   { background: rgba(16, 185, 129, 0.15); color: #6EE7B7; border-color: rgba(16, 185, 129, 0.35); }
+
+        html[data-theme="dark"] .badge-role.user  { background: rgba(56, 189, 248, 0.18); color: #7DD3FC; }
+        html[data-theme="dark"] .badge-role.admin { background: rgba(167, 139, 250, 0.20); color: #C4B5FD; }
+        html[data-theme="dark"] .status-pill.active,
+        html[data-theme="dark"] .status-pill.resolved { background: rgba(16, 185, 129, 0.18); color: #6EE7B7; }
+        html[data-theme="dark"] .status-pill.blocked,
+        html[data-theme="dark"] .status-pill.deleted { background: rgba(244, 63, 94, 0.20); color: #FDA4AF; }
+        html[data-theme="dark"] .status-pill.open { background: rgba(56, 189, 248, 0.18); color: #7DD3FC; }
+        html[data-theme="dark"] .status-pill.in_review { background: rgba(245, 158, 11, 0.18); color: #FCD34D; }
+        html[data-theme="dark"] .status-pill.closed { background: rgba(148, 163, 184, 0.18); color: #CBD5E1; }
+
+        html[data-theme="dark"] .sev-HIGH   { background: rgba(244, 63, 94, 0.22); color: #FDA4AF; }
+        html[data-theme="dark"] .sev-MEDIUM { background: rgba(245, 158, 11, 0.22); color: #FCD34D; }
+        html[data-theme="dark"] .sev-LOW    { background: rgba(16, 185, 129, 0.20); color: #6EE7B7; }
+
+        html[data-theme="dark"] .banner-setup,
+        html[data-theme="dark"] .banner-unauth,
+        html[data-theme="dark"] .alert-box-info {
+            background: rgba(245, 158, 11, 0.12);
+            border-color: rgba(245, 158, 11, 0.35);
+            color: #FDE68A;
+        }
+        html[data-theme="dark"] .banner-ok,
+        html[data-theme="dark"] .alert-box-success {
+            background: rgba(16, 185, 129, 0.14);
+            border-color: rgba(16, 185, 129, 0.35);
+            color: #A7F3D0;
+        }
+        html[data-theme="dark"] .banner-emergency,
+        html[data-theme="dark"] .alert-box-error {
+            background: rgba(244, 63, 94, 0.16);
+            border-color: rgba(244, 63, 94, 0.40);
+            color: #FECDD3;
+        }
+
+        html[data-theme="dark"] .support-pill {
+            background: rgba(56, 189, 248, 0.15);
+            color: #7DD3FC;
+        }
+        html[data-theme="dark"] .support-gmail-chip,
+        html[data-theme="dark"] .support-general-icon,
+        html[data-theme="dark"] .support-team-btn {
+            background: rgba(56, 189, 248, 0.14);
+            border-color: rgba(56, 189, 248, 0.34);
+            color: #7DD3FC;
+        }
+        html[data-theme="dark"] .support-gmail-chip:hover,
+        html[data-theme="dark"] .support-team-btn:hover {
+            background: rgba(56, 189, 248, 0.24);
+            color: #FFFFFF;
+        }
+        html[data-theme="dark"] .trouble-badge-hw { background: rgba(245, 158, 11, 0.18); color: #FCD34D; }
+        html[data-theme="dark"] .trouble-badge-net { background: rgba(99, 102, 241, 0.22); color: #A5B4FC; }
+        html[data-theme="dark"] .trouble-badge-ai { background: rgba(167, 139, 250, 0.20); color: #DDD6FE; }
+        html[data-theme="dark"] .trouble-badge-db { background: rgba(16, 185, 129, 0.18); color: #6EE7B7; }
+        html[data-theme="dark"] .trouble-cause { background: rgba(244, 63, 94, 0.12); color: #FECDD3; }
+        html[data-theme="dark"] .trouble-fix { background: rgba(16, 185, 129, 0.12); color: #A7F3D0; }
+
+        html[data-theme="dark"] input[type="text"],
+        html[data-theme="dark"] input[type="email"],
+        html[data-theme="dark"] input[type="password"],
+        html[data-theme="dark"] input[type="number"],
+        html[data-theme="dark"] select,
+        html[data-theme="dark"] textarea,
+        html[data-theme="dark"] .fg-dialog-input,
+        html[data-theme="dark"] .contact-input,
+        html[data-theme="dark"] .contact-textarea,
+        html[data-theme="dark"] .contact-select {
+            background: #0B1222;
+            border-color: rgba(148, 163, 184, 0.24);
+            color: #F8FAFC;
+        }
+        html[data-theme="dark"] .fg-dialog-title {
+            color: #F8FAFC;
+        }
+        html[data-theme="dark"] .toggle-slider {
+            background-color: #334155;
+        }
+        html[data-theme="dark"] .theme-toggle-pill {
+            background: #0F172A;
+            border-color: rgba(56, 189, 248, 0.30);
+            color: #F8FAFC;
+        }
     </style>
 </head>
 <body>
@@ -2547,6 +2886,15 @@
                     <p class="top-bar-subtitle" id="topbar-subtitle">AI FALL DETECTION & BIOMECHANICAL MONITOR · Cloud Assisted Living Platform</p>
                 </div>
                 <div class="top-bar-right">
+                    <button type="button" class="theme-toggle-pill" id="dash-theme-toggle" onclick="toggleSiteTheme()" aria-label="Toggle dark or light theme" title="Switch Light / Dark Mode">
+                        <span class="theme-icon-sun" aria-hidden="true">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                        </span>
+                        <span class="theme-icon-moon" aria-hidden="true">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                        </span>
+                        <span id="dash-theme-label">Light</span>
+                    </button>
                     <div class="chip" id="chip-status"><span class="dot-green"></span> Supabase Connected</div>
                     <div class="chip">Email Alerts: <span style="color: #10B981; font-weight: 700;">ACTIVE</span></div>
                     <div class="chip">Throughput: <span id="hud-fps" style="color: var(--accent-blue); font-weight: 700;">-- FPS</span></div>
@@ -2724,7 +3072,7 @@
                                         <span class="live-pulse"></span>
                                         <span>LIVE CAMERA ACTIVE (Zero Lag Stream)</span>
                                     </div>
-                                    <button class="btn-control" style="color: #EF4444; border-color: #FCA5A5; background: #FFF1F2;" onclick="stopCurrentSource()">⏹ Turn Camera OFF</button>
+                                    <button class="btn-control btn-cam-off" onclick="stopCurrentSource()">⏹ Turn Camera OFF</button>
                                 </div>
                             </div>
                         </div>
@@ -3334,7 +3682,7 @@
                                     <div class="support-team-roll">Roll No: CS23I1011</div>
                                     <div class="support-team-role">Lead AI & System Architect</div>
                                     <div style="margin-bottom: 12px;">
-                                        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=cs23i1011@iiitdm.ac.in&su=AegisMotion%20AI%20Support%20-%20Query" target="_blank" rel="noopener noreferrer" title="Open in Gmail" style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.80rem; font-weight: 700; color: var(--accent-blue); text-decoration: none; background: #F0F7FF; padding: 4px 10px; border-radius: 6px; border: 1px solid #BFDBFE;">
+                                        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=cs23i1011@iiitdm.ac.in&su=AegisMotion%20AI%20Support%20-%20Query" target="_blank" rel="noopener noreferrer" title="Open in Gmail" class="support-gmail-chip">
                                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
                                             cs23i1011@iiitdm.ac.in
                                         </a>
@@ -3357,7 +3705,7 @@
                                     <div class="support-team-roll">Roll No: CS23I1016</div>
                                     <div class="support-team-role">Computer Vision & Biomechanics Engineer</div>
                                     <div style="margin-bottom: 12px;">
-                                        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=cs23i1016@iiitdm.ac.in&su=AegisMotion%20AI%20Support%20-%20Query" target="_blank" rel="noopener noreferrer" title="Open in Gmail" style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.80rem; font-weight: 700; color: var(--accent-blue); text-decoration: none; background: #F0F7FF; padding: 4px 10px; border-radius: 6px; border: 1px solid #BFDBFE;">
+                                        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=cs23i1016@iiitdm.ac.in&su=AegisMotion%20AI%20Support%20-%20Query" target="_blank" rel="noopener noreferrer" title="Open in Gmail" class="support-gmail-chip">
                                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
                                             cs23i1016@iiitdm.ac.in
                                         </a>
@@ -3380,7 +3728,7 @@
                                     <div class="support-team-roll">Roll No: CS23I1046</div>
                                     <div class="support-team-role">Full-Stack & Cloud Integration Engineer</div>
                                     <div style="margin-bottom: 12px;">
-                                        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=cs23i1046@iiitdm.ac.in&su=AegisMotion%20AI%20Support%20-%20Query" target="_blank" rel="noopener noreferrer" title="Open in Gmail" style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.80rem; font-weight: 700; color: var(--accent-blue); text-decoration: none; background: #F0F7FF; padding: 4px 10px; border-radius: 6px; border: 1px solid #BFDBFE;">
+                                        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=cs23i1046@iiitdm.ac.in&su=AegisMotion%20AI%20Support%20-%20Query" target="_blank" rel="noopener noreferrer" title="Open in Gmail" class="support-gmail-chip">
                                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
                                             cs23i1046@iiitdm.ac.in
                                         </a>
@@ -3396,9 +3744,9 @@
                             </div>
 
                             <!-- Common Contact Support Option -->
-                            <div style="margin-top: 20px; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);">
+                            <div class="support-general-banner">
                                 <div style="display: flex; align-items: center; gap: 14px;">
-                                    <div style="width: 44px; height: 44px; border-radius: 10px; background: #EFF6FF; color: var(--accent-blue); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                    <div class="support-general-icon">
                                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                                     </div>
                                     <div>
@@ -3847,19 +4195,19 @@
                                         System & Hardware Requirements
                                     </h4>
                                     <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; font-size: 0.82rem; color: var(--text-secondary);">
-                                        <div style="background: #F8FAFC; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color);">
+                                        <div class="sys-req-box">
                                             <strong style="color: var(--text-primary); display: block; margin-bottom: 4px;">Camera Permissions</strong>
                                             Webcam access via HTTPS or localhost. 720p/1080p resolution recommended.
                                         </div>
-                                        <div style="background: #F8FAFC; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color);">
+                                        <div class="sys-req-box">
                                             <strong style="color: var(--text-primary); display: block; margin-bottom: 4px;">Supported Browsers</strong>
                                             Google Chrome 90+, Brave, Microsoft Edge, Firefox, Safari 15+ with WebGL enabled.
                                         </div>
-                                        <div style="background: #F8FAFC; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color);">
+                                        <div class="sys-req-box">
                                             <strong style="color: var(--text-primary); display: block; margin-bottom: 4px;">Network Connectivity</strong>
                                             Broadband internet (&gt;2 Mbps) for Supabase WebSocket syncing & email alerts.
                                         </div>
-                                        <div style="background: #F8FAFC; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color);">
+                                        <div class="sys-req-box">
                                             <strong style="color: var(--text-primary); display: block; margin-bottom: 4px;">Hardware Acceleration</strong>
                                             GPU acceleration recommended for 60 FPS Three.js rendering.
                                         </div>
@@ -4151,6 +4499,7 @@
         // Holographic Floor Radar & Dynamic Drop Shadow
         let floorRadarGroup = null;
         let radarGridHelper = null;
+        let radarGridDark = null;
         let radarPulseMesh = null;
         let radarPulseRadius = 0.1;
         let avatarShadowMesh = null;
@@ -4742,6 +5091,11 @@
                 radarGridHelper.position.y = 0;
                 floorRadarGroup.add(radarGridHelper);
 
+                radarGridDark = new THREE.GridHelper(4.0, 16, 0x1e4e79, 0x10203a);
+                radarGridDark.position.y = 0;
+                radarGridDark.visible = false;
+                floorRadarGroup.add(radarGridDark);
+
                 // Concentric Clean Slate-Blue Radar Rings
                 const radarRadii = [0.4, 0.8, 1.2, 1.6, 2.0];
                 radarRadii.forEach(r => {
@@ -4824,6 +5178,8 @@
 
                 headVisorMesh = new THREE.Mesh(new THREE.TorusGeometry(0.078, 0.010, 8, 24), new THREE.MeshBasicMaterial({ color: 0x3f7fe0 }));
                 scene.add(headVisorMesh);
+
+                applyDashboard3DTheme(getSiteTheme());
 
                 // ── Create Skeleton Joints & Bones ──
                 const jointGeo = new THREE.SphereGeometry(0.026, 16, 16);
@@ -5013,8 +5369,9 @@
 
             const w = canvas2D.width;
             const h = canvas2D.height;
+            const isDarkCanvas = document.documentElement.getAttribute('data-theme') === 'dark';
 
-            ctx2D.fillStyle = '#f8fafc';
+            ctx2D.fillStyle = isDarkCanvas ? '#091022' : '#f8fafc';
             ctx2D.fillRect(0, 0, w, h);
 
             for (let i = 0; i < JOINT_COUNT; i++) {
@@ -5053,7 +5410,7 @@
             // 1. Radar Floor Layer
             if (viewportLayers.radar) {
                 ctx2D.lineWidth = 1;
-                ctx2D.strokeStyle = '#161f30';
+                ctx2D.strokeStyle = isDarkCanvas ? 'rgba(56, 189, 248, 0.22)' : 'rgba(148, 163, 184, 0.45)';
                 const gridRange = 2.0;
                 const gridSteps = 10;
                 const step = (gridRange * 2) / gridSteps;
@@ -6272,11 +6629,11 @@
                     const timeStr = new Date(row.created_at).toLocaleTimeString();
 
                     return `<tr${isDeleted ? ' class="row-deleted"' : ''}>
-                        <td style="font-weight: 500; color: #0f172a;">${timeStr}</td>
-                        <td style="font-weight: 600; color: #475569;">#${row.person_id}</td>
+                        <td class="incident-td-strong">${timeStr}</td>
+                        <td class="incident-td-sub">#${row.person_id}</td>
                         <td><span class="badge-severity sev-${row.severity}">${row.severity}</span></td>
-                        <td style="font-weight: 600; color: #0f172a;">${(Number(row.fall_score) * 100).toFixed(0)}%</td>
-                        <td style="color: #64748b;">${row.duration_down ? Number(row.duration_down).toFixed(1) + 's' : '0s'}</td>
+                        <td class="incident-td-strong">${(Number(row.fall_score) * 100).toFixed(0)}%</td>
+                        <td class="incident-td-muted">${row.duration_down ? Number(row.duration_down).toFixed(1) + 's' : '0s'}</td>
                         <td>${snapshotHtml}</td>
                         <td>${statusBadge}</td>
                         <td>${actionHtml}</td>
@@ -7999,6 +8356,83 @@
         window.immediateEmergencyDispatch = immediateEmergencyDispatch;
 
         // =========================================================================
+        // 16B. SYNCHRONIZED SITE-WIDE THEME CONTROLLER (DARK COMMAND <-> LIGHT)
+        // =========================================================================
+
+        function getSiteTheme() {
+            const attr = document.documentElement.getAttribute('data-theme');
+            if (attr === 'light' || attr === 'dark') return attr;
+            try {
+                const stored = localStorage.getItem('aegis_theme');
+                if (stored === 'light' || stored === 'dark') return stored;
+            } catch (_) {}
+            return 'dark';
+        }
+
+        function applyDashboard3DTheme(theme) {
+            const isDark = theme === 'dark';
+            if (scene && scene.fog) {
+                scene.fog.color.setHex(isDark ? 0x091022 : 0xf8fafc);
+            }
+            if (renderer && typeof renderer.setClearColor === 'function') {
+                renderer.setClearColor(isDark ? 0x091022 : 0xf8fafc, 1.0);
+            }
+            if (radarGridHelper) radarGridHelper.visible = !isDark;
+            if (radarGridDark) radarGridDark.visible = isDark;
+            if (avatarShadowMesh && avatarShadowMesh.material) {
+                avatarShadowMesh.material.color.setHex(isDark ? 0x020617 : 0x0f172a);
+                avatarShadowMesh.material.opacity = isDark ? 0.35 : 0.10;
+            }
+            if (meshMatNormal) {
+                meshMatNormal.color.setHex(isDark ? 0x00d2ff : 0x3f7fe0);
+                meshMatNormal.emissive.setHex(isDark ? 0x0284c7 : 0x1d4ed8);
+            }
+            if (jointMatNormal) {
+                jointMatNormal.color.setHex(isDark ? 0x38bdf8 : 0x2563eb);
+                jointMatNormal.emissive.setHex(isDark ? 0x0284c7 : 0x1d4ed8);
+            }
+            if (boneMatNormal) {
+                boneMatNormal.color.setHex(isDark ? 0x38bdf8 : 0x2563eb);
+            }
+            if (headVisorMesh && headVisorMesh.material) {
+                headVisorMesh.material.color.setHex(isDark ? 0x7dd3fc : 0x3f7fe0);
+            }
+        }
+
+        function applyDashboardTheme(theme, persist = true) {
+            const normalized = theme === 'light' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', normalized);
+            if (persist) {
+                try { localStorage.setItem('aegis_theme', normalized); } catch (_) {}
+            }
+            const metaTheme = document.querySelector('meta[name="theme-color"]');
+            if (metaTheme) {
+                metaTheme.setAttribute('content', normalized === 'dark' ? '#070B14' : '#3F7FE0');
+            }
+            const labelEl = document.getElementById('dash-theme-label');
+            if (labelEl) {
+                labelEl.textContent = normalized === 'dark' ? 'Light' : 'Dark';
+            }
+            const toggleBtn = document.getElementById('dash-theme-toggle');
+            if (toggleBtn) {
+                toggleBtn.setAttribute('aria-pressed', normalized === 'dark' ? 'true' : 'false');
+                toggleBtn.title = normalized === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+            }
+            applyDashboard3DTheme(normalized);
+        }
+
+        window.toggleSiteTheme = function toggleSiteTheme() {
+            const next = getSiteTheme() === 'dark' ? 'light' : 'dark';
+            applyDashboardTheme(next, true);
+        };
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'aegis_theme' && (e.newValue === 'light' || e.newValue === 'dark')) {
+                applyDashboardTheme(e.newValue, false);
+            }
+        });
+
+        // =========================================================================
         // 17. INITIALIZATION SEQUENCE
         // =========================================================================
 
@@ -8039,6 +8473,7 @@
         }
 
         function runInit() {
+            applyDashboardTheme(getSiteTheme(), false);
             initThreeScene();
             initWebSocketTelemetry();
             // Route params are applied after the auth check so the role (admin screens)

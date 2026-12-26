@@ -11,7 +11,19 @@
     <meta property="og:description" content="Detect falls in seconds. Protect who matters. Real-time pose estimation, live 3D skeleton and instant alerts.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://ai-based-fall-detection-and-activit.vercel.app/home">
-    <meta name="theme-color" content="#EEF2F9">
+    <meta name="theme-color" content="#070B14">
+
+    <!-- Synchronous Pre-Paint Theme Loader (prevents FOUC across pages) -->
+    <script>
+        (function() {
+            try {
+                var t = localStorage.getItem('aegis_theme') || 'dark';
+                document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+            } catch (_) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        })();
+    </script>
 
     <!-- Favicon SVG -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%233F7FE0'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/%3E%3C/svg%3E">
@@ -95,6 +107,222 @@
             --shadow-subtle: 0 2px 8px rgba(40, 60, 110, 0.04);
             --shadow-modal: 0 24px 60px rgba(27, 42, 74, 0.20);
         }
+
+        /* ==========================================================================
+           DARK AI SAFETY COMMAND CENTER THEME TOKENS & OVERRIDES
+           ========================================================================== */
+        html[data-theme="dark"] {
+            color-scheme: dark;
+            --bg-page: #070B14;
+            --bg-card: #0F172A;
+            --bg-viewport: #091022;
+            --bg-decorative-circle: rgba(56, 189, 248, 0.09);
+
+            --text-heading: #F8FAFC;
+            --text-body: #CBD5E1;
+            --text-muted: #94A3B8;
+
+            --primary-blue: #38BDF8;
+            --primary-blue-dark: #7DD3FC;
+            --primary-blue-tint: rgba(56, 189, 248, 0.14);
+            --primary-blue-shadow: rgba(56, 189, 248, 0.28);
+
+            --success-green: #10B981;
+            --success-green-text: #6EE7B7;
+            --success-green-tint: rgba(16, 185, 129, 0.15);
+
+            --danger-red: #F43F5E;
+            --danger-red-text: #FDA4AF;
+            --danger-red-tint: rgba(244, 63, 94, 0.16);
+
+            --chip-orange: #FB923C;
+            --chip-orange-tint: rgba(251, 146, 60, 0.15);
+            --chip-purple: #A78BFA;
+            --chip-purple-tint: rgba(167, 139, 250, 0.15);
+            --chip-teal: #2DD4BF;
+            --chip-teal-tint: rgba(45, 212, 191, 0.15);
+
+            --shadow-floating: 0 18px 46px rgba(2, 6, 23, 0.60);
+            --shadow-flat: 0 4px 18px rgba(2, 6, 23, 0.45);
+            --shadow-button-primary: 0 8px 24px rgba(14, 165, 233, 0.32);
+            --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.65);
+        }
+
+        html[data-theme="dark"] body {
+            background-image:
+                radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.11), transparent 44%),
+                radial-gradient(circle at 82% 58%, rgba(16, 185, 129, 0.08), transparent 44%);
+        }
+
+        html[data-theme="dark"] .btn-white,
+        html[data-theme="dark"] .btn-cta-secondary {
+            background-color: rgba(15, 23, 42, 0.88);
+            color: #F8FAFC;
+            border-color: rgba(148, 163, 184, 0.22);
+        }
+
+        html[data-theme="dark"] .btn-white:hover,
+        html[data-theme="dark"] .btn-cta-secondary:hover {
+            background-color: #1E293B;
+            border-color: rgba(56, 189, 248, 0.45);
+        }
+
+        html[data-theme="dark"] .btn-primary,
+        html[data-theme="dark"] .btn-cta-primary {
+            background: linear-gradient(135deg, #0EA5E9 0%, #3F7FE0 100%);
+            color: #FFFFFF;
+        }
+
+        html[data-theme="dark"] .eyebrow-pill,
+        html[data-theme="dark"] .mobile-toggle,
+        html[data-theme="dark"] .mobile-nav-panel {
+            background-color: rgba(15, 23, 42, 0.88);
+            border-color: rgba(56, 189, 248, 0.22);
+            color: #F8FAFC;
+        }
+
+        html[data-theme="dark"] .mobile-nav-panel .nav-item-link {
+            border-bottom-color: rgba(148, 163, 184, 0.14);
+        }
+
+        html[data-theme="dark"] .floating-card {
+            background-color: rgba(15, 23, 42, 0.86);
+            border-color: rgba(56, 189, 248, 0.22);
+        }
+
+        html[data-theme="dark"] .floating-card.is-alert-active {
+            border-color: rgba(244, 63, 94, 0.60);
+            box-shadow: 0 14px 42px rgba(244, 63, 94, 0.28);
+        }
+
+        html[data-theme="dark"] .sparkline-wrap {
+            border-top-color: rgba(148, 163, 184, 0.16);
+        }
+
+        html[data-theme="dark"] .donut-track-bg {
+            stroke: rgba(16, 185, 129, 0.18);
+        }
+
+        html[data-theme="dark"] .hero-stage-dock {
+            background: rgba(15, 23, 42, 0.82);
+            border-color: rgba(56, 189, 248, 0.24);
+            box-shadow: 0 16px 40px rgba(2, 6, 23, 0.55);
+        }
+
+        html[data-theme="dark"] .hero-stage-dock.is-fall-alert {
+            border-color: rgba(244, 63, 94, 0.58);
+            box-shadow: 0 16px 40px rgba(244, 63, 94, 0.25);
+        }
+
+        html[data-theme="dark"] .viewport-presets {
+            background: rgba(9, 14, 28, 0.88);
+            border-color: rgba(148, 163, 184, 0.20);
+        }
+
+        html[data-theme="dark"] .btn-auto-demo {
+            background: rgba(15, 23, 42, 0.90);
+            border-color: rgba(56, 189, 248, 0.30);
+            color: #BAE6FD;
+        }
+
+        html[data-theme="dark"] .btn-auto-demo.active {
+            background: rgba(16, 185, 129, 0.16);
+            border-color: rgba(16, 185, 129, 0.50);
+            color: #6EE7B7;
+        }
+
+        html[data-theme="dark"] .feature-card,
+        html[data-theme="dark"] .benchmark-card,
+        html[data-theme="dark"] .confusion-strip,
+        html[data-theme="dark"] .pipeline-bento-shell {
+            background: rgba(15, 23, 42, 0.82);
+            border-color: rgba(148, 163, 184, 0.16);
+        }
+
+        html[data-theme="dark"] .feature-card:hover,
+        html[data-theme="dark"] .benchmark-card:hover {
+            background: rgba(15, 23, 42, 0.96);
+            border-color: rgba(56, 189, 248, 0.40);
+        }
+
+        html[data-theme="dark"] .pipeline-stage-tab {
+            background: rgba(11, 18, 34, 0.90);
+            border-color: rgba(148, 163, 184, 0.16);
+        }
+
+        html[data-theme="dark"] .pipeline-stage-tab:hover {
+            background: #16223A;
+            border-color: rgba(56, 189, 248, 0.38);
+        }
+
+        html[data-theme="dark"] .pipeline-stage-tab.active {
+            background: linear-gradient(135deg, #0C1A36 0%, #172B52 100%);
+            border-color: #38BDF8;
+        }
+
+        html[data-theme="dark"] .site-footer {
+            border-top-color: rgba(148, 163, 184, 0.14);
+        }
+
+        html[data-theme="dark"] .modal-backdrop {
+            background-color: rgba(2, 6, 23, 0.72);
+        }
+
+        html[data-theme="dark"] .modal-card {
+            background: #0F172A;
+            border: 1px solid rgba(56, 189, 248, 0.22);
+        }
+
+        html[data-theme="dark"] .modal-close-btn:hover {
+            background: #1E293B;
+        }
+
+        html[data-theme="dark"] .btn-google {
+            background: #1E293B;
+            border-color: rgba(148, 163, 184, 0.24);
+            color: #F8FAFC;
+        }
+
+        html[data-theme="dark"] .btn-google:hover:not(:disabled) {
+            background: #27354D;
+            border-color: rgba(56, 189, 248, 0.45);
+        }
+
+        /* Theme Toggle Pill */
+        .theme-toggle-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 40px;
+            padding: 0 14px;
+            border-radius: var(--radius-button);
+            border: 1px solid rgba(40, 60, 110, 0.12);
+            background: var(--bg-card);
+            color: var(--text-heading);
+            font-family: var(--font-family);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: var(--shadow-flat);
+            transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .theme-toggle-btn:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary-blue);
+        }
+
+        html[data-theme="dark"] .theme-toggle-btn {
+            background: rgba(15, 23, 42, 0.88);
+            border-color: rgba(56, 189, 248, 0.26);
+            color: #F8FAFC;
+        }
+
+        .theme-icon-sun { display: none; }
+        .theme-icon-moon { display: inline-flex; }
+        html[data-theme="dark"] .theme-icon-sun { display: inline-flex; }
+        html[data-theme="dark"] .theme-icon-moon { display: none; }
 
         /* ==========================================================================
            RESET & GLOBAL BASE STYLES
@@ -2057,6 +2285,15 @@
 
             <!-- Right Action Buttons -->
             <div class="nav-actions">
+                <button type="button" class="theme-toggle-btn" id="hero-theme-toggle" onclick="toggleSiteTheme()" aria-label="Toggle dark or light theme" title="Switch Light / Dark Mode">
+                    <span class="theme-icon-sun" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                    </span>
+                    <span class="theme-icon-moon" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    </span>
+                    <span class="theme-toggle-label" id="hero-theme-label">Light</span>
+                </button>
                 <button type="button" class="btn btn-white" onclick="openSignInModal()" aria-haspopup="dialog">Sign in</button>
                 <a href="/dashboard" class="btn btn-primary" id="nav-btn-dashboard">Open dashboard</a>
             </div>
@@ -2078,6 +2315,10 @@
             <a href="/dashboard#screen-incident-ledger" class="nav-item-link" onclick="closeMobileNav()">Incident Ledger</a>
             <a href="/dashboard#screen-skeleton-viewer" class="nav-item-link" onclick="closeMobileNav()">3D Viewer</a>
             <div class="mobile-nav-actions">
+                <button type="button" class="theme-toggle-btn" style="width: 100%;" onclick="toggleSiteTheme()">
+                    <span class="theme-icon-sun" aria-hidden="true">☀️ Light Mode</span>
+                    <span class="theme-icon-moon" aria-hidden="true">🌙 Dark Mode</span>
+                </button>
                 <button type="button" class="btn btn-white" style="width: 100%;" onclick="closeMobileNav(); openSignInModal();">Sign in</button>
                 <a href="/dashboard" class="btn btn-primary" style="width: 100%;">Open dashboard</a>
             </div>
@@ -2204,7 +2445,7 @@
                             <div class="card-mobility-label">MOBILITY</div>
                             <div class="donut-wrap">
                                 <svg class="donut-svg" width="76" height="76" viewBox="0 0 76 76" aria-hidden="true">
-                                    <circle cx="38" cy="38" r="30" stroke="#E9F8F2" stroke-width="7" fill="none" />
+                                    <circle class="donut-track-bg" cx="38" cy="38" r="30" stroke="#E9F8F2" stroke-width="7" fill="none" />
                                     <circle id="hero-mobility-arc" cx="38" cy="38" r="30" stroke="#22B07D" stroke-width="7" fill="none" 
                                             stroke-linecap="round" stroke-dasharray="188.5" stroke-dashoffset="7.5"
                                             style="transition: stroke-dashoffset 0.25s ease, stroke 0.25s ease;" />
@@ -2632,6 +2873,52 @@
             }
         }
 
+        // Synchronized Site-Wide Theme Controller (Dark AI Command Center <-> Clinical Light)
+        window.getSiteTheme = function getSiteTheme() {
+            const attr = document.documentElement.getAttribute('data-theme');
+            if (attr === 'light' || attr === 'dark') return attr;
+            try {
+                const stored = localStorage.getItem('aegis_theme');
+                if (stored === 'light' || stored === 'dark') return stored;
+            } catch (_) {}
+            return 'dark';
+        };
+
+        window.applySiteTheme = function applySiteTheme(theme, persist = true) {
+            const normalized = theme === 'light' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', normalized);
+            if (persist) {
+                try { localStorage.setItem('aegis_theme', normalized); } catch (_) {}
+            }
+            const metaTheme = document.querySelector('meta[name="theme-color"]');
+            if (metaTheme) {
+                metaTheme.setAttribute('content', normalized === 'dark' ? '#070B14' : '#3F7FE0');
+            }
+            const labelEl = document.getElementById('hero-theme-label');
+            if (labelEl) {
+                labelEl.textContent = normalized === 'dark' ? 'Light' : 'Dark';
+            }
+            const toggleBtn = document.getElementById('hero-theme-toggle');
+            if (toggleBtn) {
+                toggleBtn.setAttribute('aria-pressed', normalized === 'dark' ? 'true' : 'false');
+                toggleBtn.title = normalized === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+            }
+            window.dispatchEvent(new CustomEvent('aegis-theme-change', { detail: { theme: normalized } }));
+        };
+
+        window.toggleSiteTheme = function toggleSiteTheme() {
+            const next = window.getSiteTheme() === 'dark' ? 'light' : 'dark';
+            window.applySiteTheme(next, true);
+        };
+
+        // Sync initial UI label and cross-tab theme changes
+        window.applySiteTheme(window.getSiteTheme(), false);
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'aegis_theme' && (e.newValue === 'light' || e.newValue === 'dark')) {
+                window.applySiteTheme(e.newValue, false);
+            }
+        });
+
         // Mobile Nav Drawer Toggle
         function toggleMobileNav() {
             const panel = document.getElementById('mobile-nav-panel');
@@ -2795,6 +3082,13 @@
             gridHelper.material.opacity = 0.55;
             gridHelper.material.transparent = true;
             floorGroup.add(gridHelper);
+
+            const gridDark = new THREE.GridHelper(18, 46, 0x1e4e79, 0x10203a);
+            gridDark.position.y = 0.002;
+            gridDark.material.opacity = 0.65;
+            gridDark.material.transparent = true;
+            gridDark.visible = false;
+            floorGroup.add(gridDark);
 
             // Soft grounded shadow under skeleton
             const shadowDisc = new THREE.Mesh(
@@ -3112,6 +3406,32 @@
             const COL_JOINT_EM_RED = new THREE.Color(0xf43f5e);
             const COL_GREEN = new THREE.Color(0x059669);
 
+            function applyHero3DTheme(theme) {
+                const isDark = theme === 'dark';
+                scene.fog.color.setHex(isDark ? 0x070b14 : 0xeef2f9);
+                gridHelper.visible = !isDark;
+                gridDark.visible = isDark;
+                shadowDisc.material.color.setHex(isDark ? 0x020617 : 0x1e3a8a);
+                shadowDisc.material.opacity = isDark ? 0.36 : 0.10;
+                particleMat.color.setHex(isDark ? 0x38bdf8 : 0x3f7fe0);
+                particleMat.opacity = isDark ? 0.56 : 0.42;
+                visorMat.color.setHex(isDark ? 0xf8fafc : 0x0f172a);
+                COL_CYAN.setHex(isDark ? 0x00d2ff : 0x2563eb);
+                COL_CYAN_EMISSIVE.setHex(isDark ? 0x0284c7 : 0x0284c7);
+                COL_JOINT_CYAN.setHex(isDark ? 0xe0f7fa : 0xe0f2fe);
+                COL_JOINT_EM_CYAN.setHex(isDark ? 0x38bdf8 : 0x0ea5e9);
+                COL_GREEN.setHex(isDark ? 0x10b981 : 0x059669);
+                ambientLight.intensity = isDark ? 0.72 : 0.92;
+                rimLight.intensity = isDark ? 1.15 : 0.85;
+            }
+
+            applyHero3DTheme(window.getSiteTheme ? window.getSiteTheme() : 'dark');
+            window.addEventListener('aegis-theme-change', (e) => {
+                if (e && e.detail && e.detail.theme) {
+                    applyHero3DTheme(e.detail.theme);
+                }
+            });
+
             // Simulation & Auto Demo state
             let targetFall = 0; // 0 = Standing, 1 = Fallen
             let currentFall = 0;
@@ -3212,8 +3532,11 @@
                 const isFalling = fallT > 0.18 && fallT <= 0.65;
 
                 if (hudStateEl) {
+                    const isDarkTheme = document.documentElement.getAttribute('data-theme') === 'dark';
                     hudStateEl.textContent = isFallen ? 'FALL CONFIRMED' : (isFalling ? 'DESCENDING' : 'STANDING');
-                    hudStateEl.style.color = isFallen ? '#DC2626' : (isFalling ? '#D97706' : '#059669');
+                    hudStateEl.style.color = isFallen
+                        ? (isDarkTheme ? '#FB7185' : '#DC2626')
+                        : (isFalling ? (isDarkTheme ? '#FBBF24' : '#D97706') : (isDarkTheme ? '#34D399' : '#059669'));
                 }
 
                 screenEl.classList.toggle('is-fall-alert', isFallen);
